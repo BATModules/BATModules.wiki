@@ -1,14 +1,27 @@
 Introduction
 -------------
 
-Ga, gah.
+The module consists of a top-down link from the CGE model to CAPRI. The CGE model determines prices of commodities and endowments and sends them to CAPRI. In CAPRI, those price changes are taken as given, and the sector model is used to compute impacts on regional production and economic and environmental indicators. 
 
 How it is working
 -----------------
 
+The module requires changes in both the CGE model and in CAPRI, as illustrated by the following flow chart...
+
+
 ```mermaid
-graph LR;
-    A[Trade model (CGE)]-->B[Make X];
-    B[Make X]-->X;
-    X-->C[Use X];
+graph TB
+    subgraph CGE[CGE model]
+      A[Make X]
+    end
+    subgraph CAPRI[CAPRI model]
+      direction TB
+      B[Use X]
+      C[Report link]
+    end
+    D[(CAPRI report)]
+    A-->X-->B
+    C-->D
+    CAPRI-->D
+
 ```
