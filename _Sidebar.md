@@ -3,6 +3,6 @@
 
 Modules
 -------
-1.2 reg env impacts
+[Module 1.2 Regional Environmental Impacts](https://github.com/BATModules/BATModules/wiki/Module-1.2-Regional-Environmental-Impacts)
 
 Another module
