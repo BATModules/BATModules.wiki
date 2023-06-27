@@ -25,3 +25,16 @@ graph TB
     CAPRI-->D
 
 ```
+
+Implementation of the module for MIRAGE
+---------------------------------------
+Link to the GAMS file of the repo?
+
+Implementation for another CGE model
+------------------------------------
+Perform the following steps to implement this link for another CGE model than MIRAGE.
+
+1. Do this
+2. Do that
+3. Enjoy!
+ 
