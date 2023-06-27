@@ -7,9 +7,8 @@ How it is working
 -----------------
 
 ```mermaid
-graph TD;
-    A-->B;
-    A-->C;
-    B-->D;
-    C-->D;
+graph LR;
+    A[Trade model (CGE)]-->B[Make X];
+    B[Make X]-->X;
+    X-->C[Use X];
 ```
