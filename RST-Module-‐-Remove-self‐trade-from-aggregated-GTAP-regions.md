@@ -49,8 +49,23 @@ The table below lists the standard GTAP (using v7 notation) headers and coeffici
 |VST | VST(m,r) | margin exports|
 |VTWR | VTMFSD(m,c,s,d) | margins by margin commodity|
 
-  
-  [#todo:addfiglinktargetmodel]
+ 
+
+```mermaid
+classDiagram
+
+  Database <|-- Module 
+  TargetModel <|-- Database
+
+  Database: Trade within aggregated model regions moved to domestic purchases for intermediate and final demand categories
+  Database: Trade taxes moved to domestic sales taxes
+  Database: Associated flows to and from the global transport pool moved to either domestic demand or bilateral trade in margin commodities
+
+  TargetModel: Models using GTAP data
+
+  Module: RST - Remove self-trade
+```
+*Figure: Link of module to target model*
 
 ## Module description
 This section describes (1) how the module extends existing modelling approaches and the literature it builds upon; (2) a SAM-based step-wise conceptual description of the module; (3) a mathematical description of the adjustment process; (4) data and parameters needs with potential sources; (5) benchmarking considerations. This text draws heavily on Kuiper, M (in preparation).
