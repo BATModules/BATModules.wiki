@@ -4,15 +4,13 @@
 
 *Modular enhancement of trade analysis with simulation models in GAMS or GEMPACK developed by Marijke Kuiper (Wageningen Economic Research)*
 
-
-
 [Objective](#objective)
 [ |  Applicability & incompatibilities](#applicability--incompatibilities)
 [ |  Link to target model](#link-to-target-model)
 [ |  Module description](#module-description)
 [ |  GEMPACK implementation](#gempack-implementation)
 
-[Visual summary of links between module and target model](#figure-link-of-module-to-target-model) 
+[Links between module and target model](#figure-link-of-module-to-target-model) 
 [ |  Target model database changes](#table-gtap-database-coefficients-adjusted-by-the-self-trade-removal-module)
 
 ## Objective
