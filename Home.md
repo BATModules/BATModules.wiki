@@ -2,7 +2,7 @@
 
 
 
-Welcome to the BATModules Wiki! Here you can find documentation of the modules developed in the H2020 [BATModel project](https://www.batmodel.eu/) to enhance the modelling of agri-food trade policies. If you know what you are looking for you can directly access the documentation through the links in the sidebar. Else you can browse through the table below which provides a short description of the objective of each module, with links to the associated documentation and code.
+Welcome to the BATModules Wiki! Here you can find documentation of the modules developed in the [BATModel project](https://www.batmodel.eu/) to enhance the modelling of agri-food trade policies. If you know what you are looking for you can directly access the documentation through the links in the sidebar. Else you can browse through the table below which provides a short description of the objective of each module, with links to the associated documentation and code.
 
 | Module | Objective | | | |
 | ---- | ---- | ---- | ---- | ---- |
