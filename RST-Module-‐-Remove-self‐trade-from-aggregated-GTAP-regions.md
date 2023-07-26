@@ -1,8 +1,19 @@
-# Remove self trade from aggregated GTAP regions
+![BATModel_logoroundsmall](https://github.com/BATModules/BATModules/blob/main/images/BATModel_logo_round_small.png)
+
+# Remove self-trade from aggregated GTAP regions
 
 *Modular enhancement of trade analysis with simulation models in GAMS or GEMPACK developed by Marijke Kuiper (Wageningen Economic Research)*
 
-  
+
+
+[Objective](#objective)
+[ |  Applicability & incompatibilities](#applicability--incompatibilities)
+[ |  Link to target model](#link-to-target-model)
+[ |  Module description](#module-description)
+[ |  GEMPACK implementation](#gempack-implementation)
+
+[Visual summary of links between module and target model](#figure-link-of-module-to-target-model) 
+[ |  Target model database changes](#table-gtap-database-coefficients-adjusted-by-the-self-trade-removal-module)
 
 ## Objective
 
@@ -22,7 +33,7 @@ The self-trade adjustments moves part of the domestic commodities that where con
 The table below lists the standard GTAP (using v7 notation) headers and coefficients affected by the self-trade removal code. The figure summarizing the interactions between the target model and the module shows the absence of a feedback from the target model to the modules. It does not affect variable definitions, equations nor database structure used in the target model. Only the values in the reference database are adjusted.  
  
    
-   *Table: GTAP database coefficients adjusted by the self-trade removal module*
+ #### *Table: GTAP database coefficients adjusted by the self-trade removal module*
 
  | Header | Coefficient | Description |
  | ------ | ----------- | ----------- | 
@@ -65,7 +76,7 @@ classDiagram
 
   Module: RST - Remove self-trade
 ```
-*Figure: Link of module to target model*
+ #### *Figure: Link of module to target model*
 
 ## Module description
 This section describes (1) how the module extends existing modelling approaches and the literature it builds upon; (2) a SAM-based step-wise conceptual description of the module; (3) a mathematical description of the adjustment process; (4) data and parameters needs with potential sources; (5) benchmarking considerations. This text draws heavily on Kuiper, M (in preparation).
@@ -186,7 +197,7 @@ The last step is to adjust the global pool of transport services. First we adjus
 
 
 
-## Technical documentation GEMPACK implementation
+## GEMPACK implementation
 This section describes how the mathematical formulation of the module is translated into GEMPACK code with specific pointers relevant for a GEMPACK-based implementation. Note that the implementation follows the BATModel coding guidelines, including a short code(RST for remove self-trade) added to module-specific elements to minimize the risk of duplicating names in target models. The GEMPACK code described here is available from the BATmodule GitHub [#addlinktorepo].  
 
 The database adjustment code can either be integrated in target model specific data prepaparation steps, which should be facilitated keeping file and set definitions and the reading of standard GTAP data separate from the database adjustment. For convenience we also list the file names, sets and standard GTAP coefficients used in the module below to ease  a check with model-specific naming conventions. Alternatively the code can be run stand-alone on a standard database as generatedd by GTAPagg.  
@@ -237,3 +248,6 @@ Horridge, Mark. 2019. ‘Chapter 5: GTAPAgg2 Data Aggregation Program’. Center
 McDonald, Scott, and Karen Thierfelder. 2004. ‘Deriving a Global Social Accounting Matrix from GTAP Versions 5 and 6 Data’. GTAP Technical Paper 22. Purdue: GTAP. https://www.gtap.agecon.purdue.edu/resources/res_display.asp?RecordID=1645
 
 Kuiper, Marijke (in preparation). ‘Removing self-trade from aggregated GTAP regions’.
+
+
+![BATModel_EUAcknowledgement](https://github.com/BATModules/BATModules/blob/main/images/BATModel_EUAcknowledgement_bottom.png)
