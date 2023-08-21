@@ -317,7 +317,7 @@ Each piece of code has been structured such that the links to target models is a
 - *section where adjustments are made (descriptive name used)*: section of the code where the actual changes and/or additions are made 
 - *write statements*: writing the results to file.
 
-The intention of these sections is to make the components of the code clear facilitating their inclusion in appropriate parts of the target model. For example the calculation of the quantities uses standard GTAP coefficients. If these are already read in the target model database preparation this section of the code can be omitted. 
+The intention of these sections is to make the components of the code clear facilitating their inclusion in appropriate parts of the target model. For example the calculation of the quantities uses standard GTAP coefficients. If these are already present in the target model database preparation this section of the code does not need to be included. 
 
 
 ## References
