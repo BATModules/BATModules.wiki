@@ -320,7 +320,7 @@ Each piece of code has been structured such that the links to target models is a
 The intention of these sections is to make the components of the code clear facilitating their inclusion in appropriate parts of the target model. For example the calculation of the quantities uses standard GTAP coefficients. If these are already present in the target model database preparation this section of the code does not need to be included. 
 
 
-Code is provided in both Visual GTree (MBL_*.gmp*) and standard GEMPACK format (MBL_*.tab*). All file includes called by the Gtree file are located in the associated MBL sub-folder: MBL_dbase holds database extensions, MBL_code has add-on files for the target module, and MBL_poststim holds code for the post-simulation calculations.
+Code is provided in both Visual GTree (MBL_*.gmp*) and standard GEMPACK format (MBL_*.tab*). All file includes called by the Gtree file are located in the associated MBL sub-folder: MBL_dbase holds database extensions, MBL_code has add-on files for the target module, and MBL_postsim holds code for the post-simulation calculations.
 
 ## References
 
