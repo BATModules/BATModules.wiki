@@ -7,4 +7,5 @@ Module documentation
 
 [RST module - Remove self-trade from database](https://github.com/BATModules/BATModules/wiki/RST-Module-%E2%80%90-Remove-self%E2%80%90trade-from-aggregated-GTAP-regions)
 
+[MBL module - Material flows and footprints](https://github.com/BATModules/BATModules/wiki/MBL-module-%E2%80%90-Material-flows-and-footprints)
 
