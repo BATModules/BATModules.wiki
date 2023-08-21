@@ -11,7 +11,7 @@
 [ |  GEMPACK implementation](#gempack-implementation)
 
 [Links between module and target model](#figure-link-of-module-to-target-model) 
-[ |  Target model database changes](#table-gtap-database-coefficients-adjusted-by-the-self-trade-removal-module)
+[ |  Link quantity coefficients and model variables](#table-link-between-the-new-quantity-coefficients-and-standard-gtap-v7-variables)
 
 ## Objective
 
@@ -28,7 +28,7 @@ The additions have no impact on model results, variables standard in the GTAP v7
 
 
 ## Link to target model
-The table below lists how the new quantity coefficients are linked to standard GTAP (using v7 notation) variables in the target model. The figure summarizing the interactions between the target model and the module ...... 
+The table below lists how the new quantity coefficients are linked to standard GTAP (using v7 notation) variables in the target model. The figure summarizing the interactions between the target model and the module shows that the module extends the model database, gets updated and is then used in post-simulation calculations of material balances and footprints. There is thus no feedback to the target model, model results are thus not influenced by the addition of this module. 
  
    
  #### *Table: Link between the new quantity coefficients and standard GTAP v7 variables*
