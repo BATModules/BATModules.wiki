@@ -35,18 +35,18 @@ The table below lists how the new quantity coefficients are linked to standard G
 
 | Coefficient       | Variable        | Variable description                                            |
 |------------------|------------------|------------------------------------|
-| PROD_q(c,a,r)     | qca(c,a,r)      | Supply of commodity *c* by activity a in r                      |
-| d_INT_q(c,a,r)    | qfd(c,a,r)      | Demand for domestic commodity c by activity a in region r       |
-| m_INT_q(c,a,d)    | qfm(c,a,d)      | Imported commodity c for use by activity a in region r          |
-| d_FINP_q(c,r)     | qpd(c,r)        | Private household demand for domestic commodity c in region r   |
-| m_FINP_q(c,d)     | qpm(c,d)        | Private household demand for imported commodity c in region *d* |
-| d_FING_q(c,r)     | qgd(c,r)        | Government demand for domestic commodity c in region r          |
-| m_FING_q(c,d)     | qgm(c,d)        | Government demand for imported commodity c in region d          |
-| d_FINI_q(c,r)     | qid(c,r)        | Investment demand for domestic commodity c in region r          |
-| m_FINI_q(c,d)     | qim(c,d)        | Investment demand for imported commodity c in region r          |
-| TRADE_q(c,r,d)    | qxs(c,r,d)      | Export sales of commodity c from source r to destination d      |
-| TRANSS_q(m,r)     | qst(m,r)        | Supply of margin m from region r for international transport    |
-| TRANSD_q(m,c,r,d) | qtmfsd(m,c,r,d) | International usage margin m on c from r to d                   |
+| MBL_PROD_q(c,a,r)     | qca(c,a,r)      | Supply of commodity *c* by activity a in r                      |
+| MBL_d_INT_q(c,a,r)    | qfd(c,a,r)      | Demand for domestic commodity c by activity a in region r       |
+| MBL_m_INT_q(c,a,d)    | qfm(c,a,d)      | Imported commodity c for use by activity a in region r          |
+| MBL_d_FINP_q(c,r)     | qpd(c,r)        | Private household demand for domestic commodity c in region r   |
+| MBL_m_FINP_q(c,d)     | qpm(c,d)        | Private household demand for imported commodity c in region *d* |
+| MBL_d_FING_q(c,r)     | qgd(c,r)        | Government demand for domestic commodity c in region r          |
+| MBL_m_FING_q(c,d)     | qgm(c,d)        | Government demand for imported commodity c in region d          |
+| MBL_d_FINI_q(c,r)     | qid(c,r)        | Investment demand for domestic commodity c in region r          |
+| MBL_m_FINI_q(c,d)     | qim(c,d)        | Investment demand for imported commodity c in region r          |
+| MBL_TRADE_q(c,r,d)    | qxs(c,r,d)      | Export sales of commodity c from source r to destination d      |
+| MBL_TRANSS_q(m,r)     | qst(m,r)        | Supply of margin m from region r for international transport    |
+| MBL_TRANSD_q(m,c,r,d) | qtmfsd(m,c,r,d) | International usage margin m on c from r to d                   |
 
  
 
@@ -306,13 +306,14 @@ This can greatly reduce the size of the matrix in case data are only provided fo
 
 ## GEMPACK implementation
 
-This section describes how the mathematical formulation of the module is translated into GEMPACK code with specific pointers relevant for a GEMPACK-based implementation. The GEMPACK code described here is available from the BATmodule GitHub [#addlinktorepo]. The code consists of three parts: (1) adding new quantity coefficients to the model database (MBL_DatabaseAddition), (2) add-one module for the target model 
+This section describes how the mathematical formulation of the module is translated into GEMPACK code with specific pointers relevant for a GEMPACK-based implementation. The GEMPACK code described here is available from the BATmodule GitHub [#addlinktorepo]. Note that the implementation follows the BATModel coding guidelines, including a short code (MBL_ for material balances) added to module-specific elements to minimize the risk of duplicating names in target models. The code consists of three parts: (1) adding new quantity coefficients to the model database (MBL_DatabaseAddition), (2) add-one module for the target model 
 updating the quantities with model variables (MBL_ModelAddition), (3) post-simulation calculation of material balances, Leontief inversion and footprints (MBL_PostSimBalancesAndFootPrints).
 
 Each piece of code has been structured such that the links to target models is as straightforward as possible using the following sections:
 - *files*: definition of input and output files needed by the module
 - *sets & maps*: definition of sets and mappings used in the code, separating standard GTAP v7 definitions from new sets and mappings used in the module 
 - *read data*: reading data needed to initialize the module
+- *variables* : listing target model variables that are needed to update coefficients
 - *section where adjustments are made (descriptive name used)*: section of the code where the actual changes and/or additions are made 
 - *write statements*: writing the results to file.
 
