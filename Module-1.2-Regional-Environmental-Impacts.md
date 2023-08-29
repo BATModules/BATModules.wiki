@@ -1,11 +1,10 @@
-Introduction
--------------
+## Motivation
 
-The module consists of a top-down link from the CGE model to CAPRI. The CGE model determines prices of commodities and endowments and sends them to CAPRI. In CAPRI, those price changes are taken as given, and the sector model is used to compute impacts on regional production and economic and environmental indicators. 
+CAPRI has the capacity to compute environmental impact indicators on a regional (NUTS2) level in the EU and some associated countries. This makes the model attractive to use to "downscale" the results of more aggregated CGE models and to use CAPRI to derive regional environmental impacts. This module provides a top-down link from a GTAP-based CGE model to CAPRI. The quality of such a link is strongly depending on the similarity of the data of the two models, in particular the cost shares of the various sectors. To understand why this is important, consider the case where a resource, say chemical inputs like fertilizers, is a large share in one model, and a small share in the other. A price change will then have a large impact in one of the model and a small impact in the other. In many cases, given that price changes of inputs and outputs interact, the two models can even react in with different signs for the same sector. To be able to detect such cases, the module also provides and a "trafic-light" indicator that describes similarities between outcomes on a green-red scale.
 
-How it is working
------------------
+## How it is working
 
+The CGE model determines prices of commodities and endowments and sends them to CAPRI. In CAPRI, those price changes are taken as given, and the sector model is used to compute impacts on regional production and economic and environmental indicators. 
 The module requires changes in both the CGE model and in CAPRI, as illustrated by the following flow chart...
 
 
@@ -26,12 +25,10 @@ graph TB
 
 ```
 
-Implementation of the module for MIRAGE
----------------------------------------
+## Implementation of the module for MIRAGE
 Link to the GAMS file of the repo?
 
-Implementation for another CGE model
-------------------------------------
+## Implementation for another CGE model
 Perform the following steps to implement this link for another CGE model than MIRAGE.
 
 1. Do this
