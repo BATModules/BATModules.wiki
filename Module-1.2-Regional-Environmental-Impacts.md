@@ -1,4 +1,8 @@
 ![BATModel_logoroundsmall](https://github.com/BATModules/BATModules/blob/main/images/BATModel_logo_round_small.png)
+# Link CAPRI to a CGE
+*By Torbjörn Jansson, Swedish University of Agricultural Sciences, Uppsala, Sweden*
+
+[Motivation](#Motivation) | [How it is working](#How-it-is-working) | [Implementation of the module for MIRAGE](#Implementation-of-the-module-for-MIRAGE) | [Implementation for another CGE model](#Implementation-for-another-CGE-model)
 
 ## Motivation
 
@@ -6,8 +10,9 @@ CAPRI has the capacity to compute environmental impact indicators on a regional 
 
 ## How it is working
 
-The CGE model determines prices of commodities and endowments and sends them to CAPRI. In CAPRI, those price changes are taken as given, and the sector model is used to compute impacts on regional production and economic and environmental indicators. 
-The module requires changes in both the CGE model and in CAPRI, as illustrated by the following flow chart...
+The flow chart below illustrates the principles of the module. Starting from the top, the CGE model determines prices of commodities and endowments, called "X" in the figure. This part must be programmed in the CGE model, and an example of implementation for MIRAGE is included in the code repository here. In CAPRI, the price changes in X are taken as given, and used to compute a shock in CAPRI, using standard CAPRI shock mechanisms. The code for doing that conversion is available in "file something" in the code base. The sector model is used to compute impacts on regional production and economic and environmental indicators. 
+
+In addition to the key link mechanisms, the module contains an auxiliary reporting file for CAPRI that uses both X and the outputs of CAPRI itself to compute a "trafic light" index showing the similarity between overlapping model outcomes such as production quantities in the CGE model and CAPRI.
 
 
 ```mermaid
