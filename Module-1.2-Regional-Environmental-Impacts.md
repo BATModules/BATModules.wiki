@@ -24,16 +24,23 @@ graph TB
       direction TB
       B[Use X]
       C[Report link]
+      T[Excel template]
     end
     D[(CAPRI report)]
     A-->X-->B
     C-->D
+    T-->C
     CAPRI-->D
 
 ```
 
 ## Implementation of the module for MIRAGE
-Link to the GAMS file of the repo?
+The implementation for MIRAGE consists of two files, present in the code repository.
+
+| File | Description |
+| ---- | ----------- |
+| mirage.gms | This is the policy file used in CAPRI, and it uses global variables and macros to define how the symbols of X are to be interpreted|
+| ???.gms | This is the logic to include in MIRAGE that generates X for CAPRI |
 
 ## Implementation for another CGE model
 Perform the following steps to implement this link for another CGE model than MIRAGE.
