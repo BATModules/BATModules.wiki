@@ -9,3 +9,5 @@ Module documentation
 
 [MBL module - Material flows and footprints](https://github.com/BATModules/BATModules/wiki/MBL-module-%E2%80%90-Material-flows-and-footprints)
 
+[SPE module - Spatial Price Equilibrium](https://github.com/BATModules/BATModules/wiki/spatial-price-equilibrium)
+
