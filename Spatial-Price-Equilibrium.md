@@ -12,4 +12,4 @@ Documentation pending
 
 
 
-![BATModel_EUAcknowledgement](https://github.com/BATModules/BATMod
+![BATModel_EUAcknowledgement](https://github.com/BATModules/BATModules/blob/main/images/BATModel_EUAcknowledgement_bottom.png)
