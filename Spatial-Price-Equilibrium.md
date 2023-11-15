@@ -25,10 +25,33 @@ The sole larger scale agro-food modelling system in the European research commun
 Let $rImpSpe$  denote importer and $rExpSpe$ exporter regions, $iSpe$ the product and $tSpe$ the solved time point. $xmtSpe$ denotes the total (given) import quantity and $xwSpe$ a vector of (potential) bilateral import quantities.
 Product homogeneity implies adding up from bi-lateral import flows on the RHS to total import quantity on the LHS:
 
-$$ xmtSpe_{rImpSpe,iSpe,tSpe} = \sum_{rExpSpe} xwSpe_{rExpSpe,iSpe,rImpSpetSpe} $$
+Eq. 1
 
+   $$ xmtSpe_{rImpSpe,iSpe,tSpe} = \sum_{rExpSpe} xwSpe_{rExpSpe,iSpe,rImpSpetSpe} $$
 
 Note again that some of the trade flows $xwSpe$ might be zero in the final solution.
+
+We assume that bi-lateral per unit trade cost respectively resource demands $trdCostSpe$ are a function of trade quantities to introduce stronger changes in bi-lateral import prices to changes in bi-lateral trade flows than usually found in PE and CGE models. Otherwise, it will be almost impossible to find a stable solution without infeasibilities:
+
+Eq. 2
+
+   $$ trdCostSpe_{rExpSpe,iSpe,rImpSpe,tSpe} = f\left( xwSpe_{rExpSpe,iSpe,rImpSpetSpe} \right) $$
+
+The exact form of these equations is model specific, i.e. the equation(s) must be provided by the target model. An implementation for CGEBox is documented which fits the way transport margins are modelled in CGE models of the GTAP family.
+Given bi-lateral transpost cost $trdCostSpe$ as defined by the equation (2), the cost, insurance and freight (c.i.f.) price $pmCifSpe$ can be defined from free on board prices $peFobSpe$:
+
+Eq. 3
+
+   $$ pmCifSpe_{rExpSpe,iSpe,rImpSpe,tSpe} = peFobSpe_{rExpSpe,iSpe,rImpSpe,tSpe} + trdCostSpe_{rExpSpe,iSpe,rImpSpe,tSpe} $$
+
+At given c.i.f. prices $pmCifSpe$ and given ad-valorem tariffs $aveTarSpe$, cost minimization implies that all realized import flows deliver at the same price $pmtSpe$ which is equivalent to the price of the minimum cost provider. Bi-lateral import flows with a higher price must be zero by definition as depicted by the following orthogonality expression:
+
+Eq. 4
+
+   $$ pmCifSpe_{rExpSpe,iSpe,rImpSpe,tSpe} \left( 1+ aveTarSpe_{rExpSpe,iSpe,rImpSpe.tSpe} \right) \lt pmtSpe_{rImpSpe,iSpe,tSpe} \perp xwSpe_{rExpSpe,iSpe,rImpSpetSpe} $$
+
+This Kuhn-Tucker-Karush relation (the product of the variable and the equation slack is zero) is not strictly convex as all derivatives become zero at the final solution: if the slack is zero, there is no change in the equation if the variable is moved and vice versa. We will come back to this challenge for gradient based solvers below.
+
 
 
 ![BATModel_EUAcknowledgement](https://github.com/BATModules/BATModules/blob/main/images/BATModel_EUAcknowledgement_bottom.png)
