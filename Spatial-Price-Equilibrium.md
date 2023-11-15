@@ -52,6 +52,11 @@ Eq. 4
 
 This Kuhn-Tucker-Karush relation (the product of the variable and the equation slack is zero) is not strictly convex as all derivatives become zero at the final solution: if the slack is zero, there is no change in the equation if the variable is moved and vice versa. We will come back to this challenge for gradient based solvers below.
 
+## Parameters and data needs
+The SPE model with increasing trade costs needs additional data compared to traditional Armington style models, because it does not only require information on per unit trade costs, but also on how quickly the marginal trade costs increase as a function of trade volume. Depending on the functional form chosen for the implementation of the trade cost function (2), the type of information required can be slightly different, and may include cross-flow terms, cross product terms, or information about the second-order derivatives of the trade cost function.
+
+Information for the parameterization can come from several sources, including (but not exclusively) (a) direct estimation of the trade cost function using information on trade volumes and price differentials, (b) imputed values from considerations such as plausible elasticities. In this project, for the CAPRI implementation, we initially attempted to use approach (a), but were unable to find stable and significant estimates that had the useful (positive) sign for the the derivative of the marginal trade costs. A brief report on those estimation attempts is found at the end of this documentation. Consequently, both implementations here (CAPRI and CGE-BOX) currently rely on assumptions that give numerically stable systems.
+
 
 
 ![BATModel_EUAcknowledgement](https://github.com/BATModules/BATModules/blob/main/images/BATModel_EUAcknowledgement_bottom.png)
