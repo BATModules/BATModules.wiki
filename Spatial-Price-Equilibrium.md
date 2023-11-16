@@ -61,5 +61,16 @@ Information for the parameterization can come from several sources, including (b
 The non-specified trade cost equation (2) shown above highlights a key challenge for a transferable implementation of modules in general. Technical solutions have been found, as discussed below, to bridge differences in model mnemonics and name-spacing. But there are instances where the targeted model types differ in structure to an extent where a general solution is not possible. Here, it must become possible to introduce in an easy way the model specifics in the general code. The use of **globals** in GAMS (which are just text replacements) to add equations to a model can help here.
 Another useful outcome of the trial implementation in CGEBox and CAPRI is the finding that it might be beneficial to leave the tested target model specifics in the GAMS code based on **$ifthen … $else** structures. With this, during the development and testing phase, coders can continue to use the versioning system without the need of repeated integration of model specifics in the module code. Even more important, later users working with another target model can use these existing implementations as useful examples.
 
+## Benchmarking
+### FOC conditions
+The benchmarking requires that FOC conditions according to equation (4) hold at the observed data. This is however usually not the case for the observed given f.o.b and c.i.f. plus tariff prices. One possibility consists of modifying the per unit trade costs in (3) to achieve this. This is a potential solution for PE models where these transport costs are not linked to other markets depicted in the model itself. But even in a PE, unrealistic per unit transport might result.
+
+For CGE models, changes to the per unit transport cost imply that also global demand for transport services would change, destroying the balanced data set. In opposite to PE models, the bi-lateral and total import quantities in a CGE model are usually not defined in physical quantities, but in constant USD. With f.o.b. prices set to unity at the benchmark, it is actual not possible to check if (4) holds in the “real world” as unit values (value of the trade flow divided by traded quantity) are not part of the global data set used in CGE modelling. We therefore propose for CGE models an (uncontrolled) alignment at the benchmark by a derived “unit value” multiplier called $p_speCal$:
+
+CODE IMAGE HERE
+
+### Unobserved flows
+Price and transport costs for non-observed flows are usually unknown, but must be introduced into the modelling framework in order to model emerging trade flows. In the typical data bases, neither estimates of trade cost nor of trade protection are available …
+
 
 ![BATModel_EUAcknowledgement](https://github.com/BATModules/BATModules/blob/main/images/BATModel_EUAcknowledgement_bottom.png)
