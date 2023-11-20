@@ -189,17 +189,17 @@ The orthogonality relation states that the variable times the potential slack in
 
 There are two possibilities to solve the complementary slackness conditions technically which can be both realized with the code:
 
-  1. The whole model can be solved as a Mixed Complementarity Problem (MCP). This requires pairing at least equation (4) to the import quantity and the use of a MCP solver in GAMS. This formulation implies for the MCP solver that the LHS can be larger than the RHS if the variable xw reaches its lower bound, here set to zero. The dollar condition “$ (solveType ne MCP) will remove the endogenous variable xwSpeSlack from the equation (see next point). The MCP solver will internally use some modification of the orthogonality relation which fits its solution algorithm. Suitable solvers in GAMS for MCP are stand-alone solvers such as PATH or the conversion solver NLPEC which transfers the MCP model into a NLP. The NLP can then be solved by a NLP solver such as CONOPT4. When NLPEC is used, the coder can control to some degree of how the MCP relations are translated into a CNS or NLP format.
+  1. The whole model can be solved as a Mixed Complementarity Problem (MCP). This requires pairing at least equation (4) to the import quantity and the use of a MCP solver in GAMS. This formulation implies for the MCP solver that the LHS can be larger than the RHS if the variable xw reaches its lower bound, here set to zero. The dollar condition “$ (solveType ne MCP) will remove the endogenous variable $xwSpeSlack$ from the equation (see next point). The MCP solver will internally use some modification of the orthogonality relation which fits its solution algorithm. Suitable solvers in GAMS for MCP are stand-alone solvers such as PATH or the conversion solver NLPEC which transfers the MCP model into a NLP. The NLP can then be solved by a NLP solver such as CONOPT4. When NLPEC is used, the coder can control to some degree of how the MCP relations are translated into a CNS or NLP format.
 
-  2. The translation of orthogonality relation into a formulation fitting a CNS or NLP solution format is embedded in the equation system itself and does hence not require a specialized MCP solver. This essentially amounts to enforcing the condition that xwSpeSlack*m_xwSpe=0. Here, several solutions are possible. (a) Some fudging function can be used which avoids the problem with the non-strict convexity of the slack times variable equal zero condition. We have opted here for a so-called “multRef” formulation which is also the default in the NLPEC solver. (b) A penalty objective can be added to the model which minimizes the violation of the complementary slackness, i.e. here the endogenous variable xwSpeSlack, times the related variable, here xwSpe. A danger with this formulation is that the model technically is changed from a constrained system of equations to a true NLP for which squareness cannot be automatically controlled by GAMS. (c) We also implement a built-in smoothing function that does the same thing as "multRef". GAMS provides several such functions, and we let the user choose which one to try and store this choice in the environment variable %smoothingFunctionSpe%. We now provide the technical details of these three latter options.
+  2. The translation of orthogonality relation into a formulation fitting a CNS or NLP solution format is embedded in the equation system itself and does hence not require a specialized MCP solver. This essentially amounts to enforcing the condition that $xwSpeSlack*m_xwSpe=0$. Here, several solutions are possible. (a) Some fudging function can be used which avoids the problem with the non-strict convexity of the slack times variable equal zero condition. We have opted here for a so-called “multRef” formulation which is also the default in the NLPEC solver. (b) A penalty objective can be added to the model which minimizes the violation of the complementary slackness, i.e. here the endogenous variable $xwSpeSlack$, times the related variable, here xwSpe. A danger with this formulation is that the model technically is changed from a constrained system of equations to a true NLP for which squareness cannot be automatically controlled by GAMS. (c) We also implement a built-in smoothing function that does the same thing as "multRef". GAMS provides several such functions, and we let the user choose which one to try and store this choice in the environment variable %smoothingFunctionSpe%. We now provide the technical details of these three latter options.
 
-The beginning of the complementary slackness condition from spatial arbitrage, xw * xwSpeSlack = 0, mostly contains sparsity controls.
+The beginning of the complementary slackness condition from spatial arbitrage, $xw * xwSpeSlack = 0$, mostly contains sparsity controls.
 
         e_xwSpeSlack(speRegExp,spePro,speRegImp,speTCur) $ [m_combSpe(speRegExp,spePro,speRegImp) $ (solveType ne MCP)
                                                            $ (m_xwSpe_Range(speRegExp,spePro,speRegImp,speTCur) ne 0)
                                                            $ speProCur(spePro)] ..
 
-The different solution options are steered by compile-time switches. First comes option (a), Multref. This is a manual implementation of r * s = 0, with fudging term of 1.E-16 (deltaSpe) to yield non-zero derivatives at r=0 or s=0 and scaling factor for trade flows. RHS defines the fixed fudging error at the benchmark to maintain the size of the error in simulation.
+The different solution options are steered by compile-time switches. First comes option (a), Multref. This is a manual implementation of r * s = 0, with fudging term of 1.E-16 ($deltaSpe$) to yield non-zero derivatives at r=0 or s=0 and scaling factor for trade flows. RHS defines the fixed fudging error at the benchmark to maintain the size of the error in simulation.
 
         $$iftheni.smoothingFunction "%smoothingFunctionSpe%"=="multRef"
 
@@ -240,6 +240,30 @@ Finally, we allow the use of built-in smoothing functions for f(r,s) = 0 if r or
                                         m_xwSpe(speRegExp,spePro,speRegImp,speTCur)/m_xwSpe_Scale(speRegExp,spePro,speRegImp,speTCur),muSpe);
 
         $$endif.smoothingFunction
+
+_[TJ notes: here the code has changed without testing in CGEBox, and it is not currenty, 2023-11-20, not clear whether this code actually works in CGEBox. Before, the documentation read:
+As shown above there are two versions of the equation defining multref. The first one depicts the case where the allowed slack $xwSpeSlack$ is basically zero. It uses equalities only and thus results in a square model. The second one allows for some small “non-orthogonality”, i.e. cases where despite a non-zero trade flow $xwSpe$, some difference in the related delivery price to the average import price are observed, i.e. $xwSpeSlack$ also being non-zero. This second formulation is used in CGEBox during a pre-solve where only one product market is solved at given prices of all others. As seen, the condition is depicted as an inequality to avoid that the solver is forced to exactly generate a slack variable of size $muSpe$. This is technically equivalent of introducing yet an additional slack variable in the system. The model still comprises the same number of variables and (in)equalities but is not a CNS as now inequalities are present. It hence must be solved as a NLP.
+The aim is to reduce the infeasibilities in this market to a point where a sub-sequent solve of all markets yields likely a feasible solution without allowing for small infeasibilities in the orthogonality conditions. ]_
+
+### Optional code
+The module comprises optional code for a pre-solve for the SPE markets, only (spe_presolve.gms), as used in CGEBox. A generalization of this code is not intended, but it can serve as a starting point to develop such a facility for another target model.
+
+### References
+Anania, G., 2010. EU Economic Partnership Agreements and WTO negotiations. A quantitative assessment of trade preference granting and erosion in the banana market. _Food Policy, 35(2), pp.140-153_
+
+Britz, W., van der Mensbrugghe, D. (2018): CGEBox: A Flexible, Modular and Extendable Framework for CGE Analysis in GAMS, _Journal of Global Economic Analysis 3(2): 106-176_
+
+Howitt, R.E., 1995. Positive mathematical programming. _American journal of agricultural economics, 77(2), pp.329-342_
+
+Jansson, T., Heckelei, T. (2009): A new estimator for trade costs and its small sample properties, _Economic Modelling 26: 489-498_
+
+Nolte, S., Buysse, J. and Van Huylenbroeck, G., 2012. Modelling the effects of an abolition of the EU sugar quota on internal prices, production and imports. _European review of agricultural economics, 39(1), pp.75-94_
+
+Takayama, T. and Judge, G.G., 1964. Equilibrium among spatially separated markets: A reformulation. _Econometrica: Journal of the Econometric Society, pp.510-524_
+
+Valin, H., Havlík, P., Forsell, N., Frank, S., Mosnier, A., Peters, D., Hamelinck, C., Spöttle, M. and van den Berg, M., 2013. Description of the GLOBIOM (IIASA) model and comparison with the MIRAGE-BioF (IFPRI) model. _Crops, 8(3.1), p.10_
+
+Wieck, C., Schlüter, S.W. and Britz, W., 2012. Assessment of the impact of avian influenza–related regulatory policies on poultry meat trade and welfare. _The World Economy, 35(8), pp.1037-1052_
 
 
 ![BATModel_EUAcknowledgement](https://github.com/BATModules/BATModules/blob/main/images/BATModel_EUAcknowledgement_bottom.png)
