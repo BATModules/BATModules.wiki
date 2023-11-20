@@ -72,5 +72,83 @@ For CGE models, changes to the per unit transport cost imply that also global de
 ### Unobserved flows
 Price and transport costs for non-observed flows are usually unknown, but must be introduced into the modelling framework in order to model emerging trade flows. In the typical data bases, neither estimates of trade cost nor of trade protection are available …
 
+## Technical documentation
+The technical documentation discusses the implementation of the SPE module in CGEBox and in CAPRI to show how the modularisation and transferability is achieved for the GAMS code.
+
+### Variable mapping
+The symbols in the GAMS code follow to the extent possible the mathematical notation shown above. To allow linking the module into an existing trade model macros are defined which provide the namespace mapping and allow a different ordering of the indices compared to what is used in the module, for instance:
+
+**CGEBox**
+
+    $$macro m_xmtSpe(speRegImp,spePro,speTCur)       xmt(speRegImp,spePro,SpeTCur)
+    $$macro m_xmtSpe_Scale(speRegImp,spePro,speTCur) xmt.scale(speRegImp,spePro,SpeTCur)
+
+**CAPRI**
+
+    $$macro m_xmtSpe(speRegImp,spePro,speTCur)       v_arm2Quant(speRegImp,spePro)
+    $$macro m_xmtSpe_Scale(speRegImp,spePro,speTCur) v_arm2Quant.scale(speRegImp,spePro)
+
+Note that the macro facility in GAMS does not allow suffixed fields like $.lo$ etc., $m \textunderscore xmtSpe.lo$, which implies that for each field (.l, .lo, .scale, .range etc.) used with a variable, a separate macro must be defined.
+
+### Set mapping
+Namespace alignment for sets is realized via alias statements in GAMS:
+
+**CGEBox**
+
+    *
+    * --- export and import regiogns
+    *
+      alias(speRegExp,speRegImp,rNat);
+    *
+    * --- general definitions of products in SPE model (no dynamic set allowed)
+    *
+      alias(spePro,spePro1,i);
+    *
+    * --- current products in SPE model
+    *
+      alias(speProCur,iSpe);
+    *
+    * --- non-dynamic set for all time points
+    *
+      alias(speT,t);
+    *
+    * --- dynamic set for benchmark time point
+    *
+      alias(speT0,t0);
+    *
+    * --- dynamic set for current simulation time point
+    *
+      alias(speTCur,ts);
+    *
+    * --- dynamic set for all simulation time points
+    *
+      alias(speTSim,tSim);
+
+**CAPRI**
+
+    * --- Regions of the SPE model mapped to the parent model regions
+       alias(speRegExp,speRegImp,rm);
+ 
+    * --- general definitions of products in SPE model (no dynymic set allowed)
+       alias(spePro,spePro1,xxSpe);
+ 
+    * --- Dynamic set of current products, NOT only SPE. Use as $ speProCur(spePro)
+       alias(speProCur,xxx);
+    
+    * --- All conceivable time periods (domain set)
+      alias(speT,simyy_ybas);
+    
+    * --- First time period in dynamic model
+      alias(speT0,onlyCal);
+    
+    * --- Current time period in dynamic model
+      alias(speTCur,onlyCur);
+    
+    * --- Final time period in dynamic model
+      alias(speTSim,onlyCur);
+
+It is important to distinguish above between sets which are fixed (not dynamic) and are used for symbol declaration and dynamics sets where set membership might change during program execution. Providing non-dynamic sets is necessary to avoid the use of the universal domain * which prevent subsequent domain checking. This seems especially relevant when a module is integrated into a target model. As a consequence, as seen above, there are often two sets for the same dimension. Note again that all sets used in the module are pre-fixed with spe to reduce potential conflicts with symbols in the target model.
+
+
 
 ![BATModel_EUAcknowledgement](https://github.com/BATModules/BATModules/blob/main/images/BATModel_EUAcknowledgement_bottom.png)
