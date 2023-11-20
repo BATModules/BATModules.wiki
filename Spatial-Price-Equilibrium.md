@@ -149,6 +149,98 @@ Namespace alignment for sets is realized via alias statements in GAMS:
 
 It is important to distinguish above between sets which are fixed (not dynamic) and are used for symbol declaration and dynamics sets where set membership might change during program execution. Providing non-dynamic sets is necessary to avoid the use of the universal domain * which prevent subsequent domain checking. This seems especially relevant when a module is integrated into a target model. As a consequence, as seen above, there are often two sets for the same dimension. Note again that all sets used in the module are pre-fixed with spe to reduce potential conflicts with symbols in the target model.
 
+### Sparsity control
+In order to allow the target model control over the non-empty import markets and the bi-lateral flows to introduce into the equations of and data transformation by the module (for instance, to consider the case that an exporter region does not produce the product), two GAMS macros define dollar conditions introduced in the equations:
+
+**CGEBox**
+    * --- this defines the combination of exporter, product, importer in current SPE equations
+      $$macro m_combSpe(speRegExp,spePro,speRegImp) [xwFlag(speRegExp,spePro,speRegImp) $ rrComb(speRegExp,speRegImp) $ iIn(spePro)]
+
+    * --- this defines the combination of import regions and product in current SPE equations
+      $$macro m_hasSpeImp(speRegImp,spePro)  [ (not p_pmtElas(speRegImp,spePro)) $ xmtFlag(speRegImp,spePro) $ rsNat(speRegImp) $ iIn(spePro) ]
+
+**CAPRI**
+    * --- Define the combination of exporter, product, importer in current SPE equations
+      $$macro m_combSpe(speRegExp,spePro,speRegImp) [spePro_regImp_regExp(spePro,speRegImp,speRegExp)]
+
+    * --- Define the condition for allowing imports to a region speRegImp of a commodity spePro
+      $$macro m_hasSpeImp(speRegImp,spePro)  [xxx(spePro) and sum(speRegExp $ (not sameas(speRegExp,speRegImp)), 
+                                                                v_tradeFlows.range(speRegImp,speRegExp,spePro))]
+
+
+### Implementation of the orthogonality relation
+The orthogonality relation states that the variable times the potential slack in the equation must be zero:
+ 
+    * --- spatial arbitrage condition: trade flows can only be non-zero if cif price is equal to import price.
+    *      If the "manual" MCP solution method is used (speMultRef), an explicit slack is introduced
+      e_xwSpe(speRegExp,spePro,speRegImp,speTCur) $ [ m_combSpe(speRegExp,spePro,speRegImp)
+                                                    $ (m_xwSpe_Range(speRegExp,spePro,speRegImp,speTCur) ne 0)
+                                                    $ speProCur(spePro)] ..
+
+        m_pmCifPlusTarSpe(speRegExp,spePro,speRegImp,speTCur)
+          * p_speCal(speRegExp,spePro,speRegImp,speTCur)
+
+    *     --- if the model is not solved by an MCP solver, allow a slack handled by e_xwSpeSlack
+          - xwSpeSlack(speRegExp,spePro,speRegImp,speTCur)  $ (solveType ne MCP)
+            =E= m_pmtSpe(speRegImp,spePro,speTCur);
+
+
+There are two possibilities to solve this technically which can be both realized with the code:
+
+  1. The whole model can be solved as a Mixed Complementarity Problem (MCP). This requires pairing at least equation (4) to the import quantity and the use of a MCP solver in GAMS. This formulation implies for the MCP solver that the LHS can be larger than the RHS if the variable xw reaches its lower bound, here set to zero. The dollar condition “$ (solveType ne MCP) will remove the endogenous variable xwSpeSlack from the equation (see next point). The MCP solver will internally use some modification of the orthogonality relation which fits its solution algorithm. Suitable solvers in GAMS for MCP are stand-alone solvers such as PATH or the conversion solver NLPEC which transfers the MCP model into a NLP. The NLP can then be solved by a NLP solver such as CONOPT4. When NLPEC is used, the coder can control to some degree of how the MCP relations are translated into a CNS or NLP format.
+
+  2. The translation of orthogonality relation into a formulation fitting a CNS or NLP solution format is embedded in the equation system itself and does hence not require a specialized MCP solver. This essentially amounts to enforcing the condition that xwSpeSlack*m_xwSpe=0. Here, several solutions are possible. First, some fudging function can be used which avoids the problem with the non-strict convexity of the slack times variable equal zero condition. We have opted here for a so-called “multRef” formulation which is also the default in the NLPEC solver. Second, a penalty objective can be added to the model which minimizes the violation of the complementary slackness, i.e. here the endogenous variable xwSpeSlack, times the related variable, here xwSpe. A danger with this formulation is that the model technically is changed from a constrained system of equations to a true NLP for which squareness cannot be automatically controlled by GAMS. Finally, we also implement a built-in smoothing function that does the same thing as "multRef". GAMS provides several such functions, and we let the user choose which one to try and store this choice in the environment variable %smoothingFunctionSpe%.
+
+    *  --- Complementary slackness condition from spatial arbitrage: xw * xwSpeSlack = 0.
+    *      To improve numerical stability, this is slightly differently implemented.
+        e_xwSpeSlack(speRegExp,spePro,speRegImp,speTCur) $ [m_combSpe(speRegExp,spePro,speRegImp) $ (solveType ne MCP)
+                                                           $ (m_xwSpe_Range(speRegExp,spePro,speRegImp,speTCur) ne 0)
+                                                           $ speProCur(spePro)] ..
+
+    *   --- Manual implementation of r * s = 0, with fudging term of 1.E-16 (deltaSpe) to yield non-zero derivatives at r=0 or s=0
+    *       and scaling factor for trade flows. RHS defines the fixed fudging error at the benchmark
+        $$iftheni.smoothingFunction "%smoothingFunctionSpe%"=="multRef"
+
+          (xwSpeSlack(speRegExp,spePro,speRegImp,speTCur) - deltaSpe)
+             *(m_xwSpe(speRegExp,spePro,speRegImp,speTCur)/m_xwSpe_Scale(speRegExp,spePro,speRegImp,speTCur) - deltaSpe)
+
+               =E= sum(spet0,(xwSpeSlack.l(speRegExp,spePro,speRegImp,spet0) - deltaSpe)
+                      *(m_xwSpe_L(speRegExp,spePro,speRegImp,spet0)/m_xwSpe_Scale(speRegExp,spePro,speRegImp,speTCur) - deltaSpe));
+
+    *   --- This version of the complementary slackness condition is intended for use with a penalty function.
+    *       Note that this makes the model non-square because of the free speGap variable.
+
+        $$elseifi.smoothingFunction "%smoothingFunctionSpe%"=="penaltyFunction"
+    
+          (xwSpeSlack(speRegExp,spePro,speRegImp,speTCur) - deltaSpe)
+           *(m_xwSpe(speRegExp,spePro,speRegImp,speTCur)/m_xwSpe_Scale(speRegExp,spePro,speRegImp,speTCur) - deltaSpe)
+        
+          =E= speGap(speRegExp,spePro,speRegImp,speTCur);
+
+    *   --- The penalty function is the sum of squared complementarity gaps, included in parent model objective to minimize.
+
+        variable spePF "Penalty for violating complementary slackness in SPE";
+        equation e_spePF "Penalty function for violations of complementary slackness in SPE";
+        e_spePF ..
+        
+        %spePF% =E= sum((speRegExp,spePro,speRegImp,speTCur) $ [ m_combSpe(speRegExp,spePro,speRegImp)
+                                                                 $ (m_xwSpe_Range(speRegExp,spePro,speRegImp,speTCur) ne 0)
+                                                                 $ speProCur(spePro)],
+       
+                     sqr(speGap(speRegExp,spePro,speRegImp,speTCur)));
+
+    *   --- built-in smoothing functions for f(r,s) = 0 if r or s is zero
+    *       RHS defines the fixed fudging error at the benchmark which is removed in the simulation point
+    *       (the functions are not defined to work well to recover a condition such as f(r,s) = 1.E-5)
+
+        $$else.smoothingFunction
+
+          sum(spet0, %smoothingFunctionSpe%(xwSpeSlack.l(speRegExp,spePro,speRegImp,speT0),
+              m_xwSpe_L(speRegExp,spePro,speRegImp,speT0)/m_xwSpe_Scale(speRegExp,spePro,speRegImp,speTCur),muSpe)) $ sum(sameas(spet0,spetCur),1)
+               =E= %smoothingFunctionSpe%(xwSpeSlack(speRegExp,spePro,speRegImp,speTCur),
+                                        m_xwSpe(speRegExp,spePro,speRegImp,speTCur)/m_xwSpe_Scale(speRegExp,spePro,speRegImp,speTCur),muSpe);
+
+        $$endif.smoothingFunction
 
 
 ![BATModel_EUAcknowledgement](https://github.com/BATModules/BATModules/blob/main/images/BATModel_EUAcknowledgement_bottom.png)
