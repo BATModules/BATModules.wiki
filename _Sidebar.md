@@ -11,5 +11,5 @@ Module documentation
 
 [SPE module - Spatial Price Equilibrium](https://github.com/BATModules/BATModules/wiki/spatial-price-equilibrium)
 
-[GVC module - Global value chains](https://github.com/BATModules/BATModules/wiki/GVC-Module-%E2%80%90-Global-value-chain)
+[GVC module - Global value chains](https://github.com/BATModules/BATModules/wiki/GVC-Module-%E2%80%90-Global-value-chains)
 
