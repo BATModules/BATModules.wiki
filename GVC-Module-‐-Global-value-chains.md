@@ -296,7 +296,7 @@ coefficients*
 
 *Table: Modified GTAP variables*
 
-| Variables      | Description                                                                   | GAMS | GEMPACK                |
+| Variable        | Description                                                                   | GAMS | GEMPACK                |
 |-----------------|-----------------------|-----------------|-----------------|
 | pamds(c,aa,s,d)        | basic price of import c from s for use by agent aa in d                       |      | pamds(c,aa,s,d)        |
 | qamds(c,aa,s,d)        | quantity of import c from s for use by agent aa in d                          |      | qamds(c,aa,s,d)        |
