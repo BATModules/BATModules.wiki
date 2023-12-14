@@ -266,7 +266,7 @@ variables keep their original names.
 *Table: Modified existing GTAP coefficients and newly added GVC module
 coefficients*
 
-| Index           | Description                                               | GAMS | GEMPACK            |
+| Coefficient     | Description                                               | GAMS | GEMPACK            |
 |----------------|------------------------|----------------|----------------|
 | VMAC(c,aa,s,d)  | import flows by source and agent, at cif prices           |      | VMAC(c,aa,s,d)     |
 | VMAB(c,aa,s,d)  | import flows by source and agent, at basic prices         |      | VMAB(c,aa,s,d)     |
@@ -296,7 +296,7 @@ coefficients*
 
 *Table: Modified GTAP variables*
 
-| Index                  | Description                                                                   | GAMS | GEMPACK                |
+| Variables      | Description                                                                   | GAMS | GEMPACK                |
 |-----------------|-----------------------|-----------------|-----------------|
 | pamds(c,aa,s,d)        | basic price of import c from s for use by agent aa in d                       |      | pamds(c,aa,s,d)        |
 | qamds(c,aa,s,d)        | quantity of import c from s for use by agent aa in d                          |      | qamds(c,aa,s,d)        |
