@@ -63,7 +63,7 @@ and variables keep their existing GTAP names.
 *Table: Modified GTAP and module-specific coefficients*
 
 | Old Coefficient | Description                                                          | GAMS | GEMPACK       |
-|---------------|---------------------------|---------------|---------------|
+|----------------|------------------------|----------------|----------------|
 | ESUBM(i)        | elasticity of substitution in imports between different regions      |      | AKM_ESUBM(i)  |
 | ESUBD(i)        | elasticity of substitution between domestic and imported commodities |      | AKM_ESUBD(i)  |
 | VOM(i,r)        | value of commodity i output in region r at market (basic) prices     |      | VCB(i,r)      |
@@ -82,7 +82,7 @@ and variables keep their existing GTAP names.
 *Table: Modified GTAP variables*
 
 | Old Variable | Description                                                | GAMS | GEMPACK     |
-|----------------|------------------------|----------------|----------------|
+|-----------------|----------------------|-----------------|-----------------|
 | qo(i,r)      | output of commodity i in region r                          |      | qc(i,r)     |
 | pm(i,r)      | basic price of commodity i in region r                     |      | pds(i,r)    |
 | pp(i,r)      | private consumption price for commodity c in region r      |      | ppa(i,r)    |
@@ -185,9 +185,11 @@ in Dixon et al. (2016), which states
 
 $$N_{sd}=N_s*𝚽^{-a}_{(min)sd}$$
 
-where $$𝚽_{(min)}$$ denotes the cutoff productivity operating on the S-D
-link. We can thus use this condition to simplify the above productivity
-equation as:
+where 𝚽min denotes the cutoff productivity operating on the S-D link.
+While this equation is applied to only one industry in Dixon et al.'s
+model, this equation can also be generalized and applied to other
+industries. Thus, this equation allows us to simplify the above Jafari
+et al.'s productivity equation as:
 
 $$
 𝜑̃_{𝑖𝑠𝑑} = 𝑏(𝑎/(𝑎 +1− 𝜎_{𝑖𝑑}))^{1/(𝜎_{𝑖𝑑}−1)}𝚽_{(min)isd}
@@ -195,7 +197,7 @@ $$
 
 This simplified equation says that the productivity of the
 representative firm operating on a S-D link is proportional to the
-cutoff productivity operating on the S-D link.
+cutoff productivity operating on the same S-D link.
 
 Given the productivity of the representative firm, its product quality
 perceived by consumers on the demand side in Jafari et al. (2023) is
@@ -217,7 +219,7 @@ phi(i,s,d) = psistar(i,s,d);
 
 where phi stands for the percentage change of the representative firm's
 productivity and psistar is the percentage change of the cutoff
-productivity. Therefore, this equation essentially shows that the
+productivity. As can be see, this equation essentially shows that the
 productivity of the representative firm moves in line with the cutoff
 productivity on the same trade link.
 
