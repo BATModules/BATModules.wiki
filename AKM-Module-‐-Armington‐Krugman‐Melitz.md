@@ -1,5 +1,5 @@
 
-# **Armington-Krugman-Melitz Module for GTAPv7**
+# **Armington-Krugman-Melitz Module for GTAP v7**
 
 *Modular enhancement of trade analysis with simulation models in GAMS or
 GEMPACK developed by David Cui (Wageningen Economic Research)*
