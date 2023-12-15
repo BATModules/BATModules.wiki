@@ -63,7 +63,7 @@ and variables keep their existing GTAP names.
 *Table: Modified GTAP and module-specific coefficients*
 
 | Old Coefficient | Description                                                          | GAMS | GEMPACK       |
-|--------------|--------------------------------|--------------|--------------|
+|---------------|---------------------------|---------------|---------------|
 | ESUBM(i)        | elasticity of substitution in imports between different regions      |      | AKM_ESUBM(i)  |
 | ESUBD(i)        | elasticity of substitution between domestic and imported commodities |      | AKM_ESUBD(i)  |
 | VOM(i,r)        | value of commodity i output in region r at market (basic) prices     |      | VCB(i,r)      |
@@ -82,7 +82,7 @@ and variables keep their existing GTAP names.
 *Table: Modified GTAP variables*
 
 | Old Variable | Description                                                | GAMS | GEMPACK     |
-|---------------|---------------------------|---------------|---------------|
+|----------------|------------------------|----------------|----------------|
 | qo(i,r)      | output of commodity i in region r                          |      | qc(i,r)     |
 | pm(i,r)      | basic price of commodity i in region r                     |      | pds(i,r)    |
 | pp(i,r)      | private consumption price for commodity c in region r      |      | ppa(i,r)    |
@@ -110,9 +110,8 @@ i \#
 (all,i,TRAD_COMM)(all,r,REG)
 
 valueDm(i,r) = SHRIPM(i,r)\*[pp(i,r) + qp(i,r)] +
-SHRIGM(i,r)\*[pg(i,r) + qg(i,r)]
-
--   sum(j,PROD_COMM, (SHRIFM(i,j,r) \* [pf(i,j,r) + qf(i,j,r)]));
+SHRIGM(i,r)\*[pg(i,r) + qg(i,r)] + sum(j,PROD_COMM, (SHRIFM(i,j,r) \*
+[pf(i,j,r) + qf(i,j,r)]));
 
 EQUATION VREGDEMANDd \# change in value of regional demand for commodity
 i \#
@@ -120,9 +119,8 @@ i \#
 (all,i,TRAD_COMM)(all,r,REG)
 
 valueDd(i,r) = SHRDPM(i,r)\*[pp(i,r) + qp(i,r)] +
-SHRDGM(i,r)\*[pg(i,r) + qg(i,r)]
-
--   sum(j,PROD_COMM, (SHRDFM(i,j,r) \* [pf(i,j,r) + qf(i,j,r)]));
+SHRDGM(i,r)\*[pg(i,r) + qg(i,r)] + sum(j,PROD_COMM, (SHRDFM(i,j,r) \*
+[pf(i,j,r) + qf(i,j,r)]));
 
 In this v7 module, these equations are modified as:
 
@@ -131,26 +129,18 @@ i \#
 
 (all,i,COMM) (all,r,REG)
 
-valueDm(i,r) = PMCSHR(i,r)\*[ppa(i,r) + qpa(i,r)]
-
--   GMCSHR(i,r)\*[pga(i,r) + qga(i,r)]
-
--   IMCSHR(i,r)\*[pia(i,r) + qia(i,r)]
-
--   sum(j,ACTS, (FMCSHR(i,j,r) \* [pfa(i,j,r) + qfa(i,j,r)]));
+valueDm(i,r) = PMCSHR(i,r)\*[ppa(i,r) + qpa(i,r)] +
+GMCSHR(i,r)\*[pga(i,r) + qga(i,r)] + IMCSHR(i,r)\*[pia(i,r) +
+qia(i,r)] + sum(j,ACTS, (FMCSHR(i,j,r) \* [pfa(i,j,r) + qfa(i,j,r)]));
 
 EQUATION VREGDEMANDd \# change in value of regional demand for commodity
 i \#
 
 (all,i,COMM)(all,r,REG)
 
-valueDd(i,r) = PDCSHR(i,r)\*[ppa(i,r) + qpa(i,r)]
-
--   GDCSHR(i,r)\*[pga(i,r) + qga(i,r)]
-
--   IDCSHR(i,r)\*[pia(i,r) + qia(i,r)]
-
--   sum(j,ACTS, (FDCSHR(i,j,r) \* [pfa(i,j,r) + qfa(i,j,r)]));
+valueDd(i,r) = PDCSHR(i,r)\*[ppa(i,r) + qpa(i,r)] +
+GDCSHR(i,r)\*[pga(i,r) + qga(i,r)] + IDCSHR(i,r)\*[pia(i,r) +
+qia(i,r)] + sum(j,ACTS, (FDCSHR(i,j,r) \* [pfa(i,j,r) + qfa(i,j,r)]));
 
 2.  The equation to decompose Equivalent Variation is modified to
     reflect the new definition in GTAP v7 for an EV component
@@ -160,20 +150,15 @@ Variation from parts with N and psi \#
 
 The original equation in Bekkers & Francois (2018) is written as
 
-EV_ALT_partsw(r) = CNTdpar(r) + CNTalleffr(r) + CNTendwr(r) + CNTtotr(r)
-
--   CNTtechr_pure(r) + CNTcgdsr(r) + CNT_tc(r) + CNT_psii(r)
-
--   CNT_psid(r) + CNT_nvi(r) + CNT_nvd(r) + CNT_M(r);
+EV_ALT_partsw(r) = CNTdpar(r) + CNTalleffr(r) + CNTendwr(r) +
+CNTtotr(r) + CNTtechr_pure(r) + CNTcgdsr(r) + CNT_tc(r) + CNT_psii(r) +
+CNT_psid(r) + CNT_nvi(r) + CNT_nvd(r) + CNT_M(r);
 
 In this v7 module, the above equation is changed to:
 
 EV_ALT_partsw(r) = CNTdpar(r) + sum(t,CTAX,CNTalleffr(r,t)) +
-CNTendwr(r) + CNTtotr(r)
-
--   CNTtechr_pure(r) + CNTcgdsr(r) + CNT_tc(r) + CNT_psii(r)
-
--   CNT_psid(r) + CNT_nvi(r) + CNT_nvd(r) + CNT_M(r);
+CNTendwr(r) + CNTtotr(r) + CNTtechr_pure(r) + CNTcgdsr(r) + CNT_tc(r) +
+CNT_psii(r) + CNT_psid(r) + CNT_nvi(r) + CNT_nvd(r) + CNT_M(r);
 
 ## Added indicators and equations
 
