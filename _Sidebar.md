@@ -13,4 +13,4 @@ Module documentation
 
 [GVC module - Global value chains](https://github.com/BATModules/BATModules/wiki/GVC-Module-%E2%80%90-Global-value-chains)
 
-[AKM module - Armington-Krugman-Melitz module](https://github.com/BATModules/BATModules/wiki/AKM-Module-%E2%80%90-Armington-Krugman-Melitz)
+[AKM module - Armington-Krugman-Melitz](https://github.com/BATModules/BATModules/wiki/AKM-Module-%E2%80%90-Armington-Krugman-Melitz)
