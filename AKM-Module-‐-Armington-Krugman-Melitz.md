@@ -195,7 +195,7 @@ $$
 𝜑̃_{𝑖𝑠𝑑} = 𝑏(𝑎/(𝑎 +1− 𝜎_{𝑖𝑑}))^{1/(𝜎_{𝑖𝑑}−1)}𝚽_{(min)isd}
 $$
 
-This simplified equation says that the productivity of the
+This simplified equation shows that the productivity of the
 representative firm operating on a S-D link is proportional to the
 cutoff productivity operating on the same S-D link.
 
