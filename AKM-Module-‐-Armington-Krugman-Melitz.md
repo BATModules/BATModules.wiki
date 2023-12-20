@@ -219,7 +219,7 @@ phi(i,s,d) = psistar(i,s,d);
 
 where phi stands for the percentage change of the representative firm's
 productivity and psistar is the percentage change of the cutoff
-productivity. As can be see, this equation essentially shows that the
+productivity. As can be seen, this equation essentially shows that the
 productivity of the representative firm moves in line with the cutoff
 productivity on the same trade link.
 
@@ -250,4 +250,4 @@ Differentiation. BATModel Deliverable D3.1.
 
 Melitz, M. J. (2003). The impact of trade on intra‐industry
 reallocations and aggregate industry
-productivity. *econometrica*, *71*(6), 1695-1725.
+productivity. *Econometrica*, *71*(6), 1695-1725.
