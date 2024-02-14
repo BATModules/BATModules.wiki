@@ -1,7 +1,7 @@
 ![BATModel_logoroundsmall](https://github.com/BATModules/BATModules/blob/main/images/BATModel_logo_round_small.png)
 
 # A Spatial Price Equilibrium (SPE) trade module
-Wolfgang Britz and Torbjörn Jansson
+_By [Wolfgang Britz](https://www.ilr1.uni-bonn.de/en/about-us/staff/wolfgang-britz) (Bonn University, Germany), [Shon Ferguson](https://sites.google.com/view/shonferguson/home) (Swedish University of Agricultural Sciences), [Anna Andersson](https://agrifood.se/staffDetail.aspx?fKeyID=54) and [Torbjörn Jansson](https://agrifood.se/staffDetail.aspx?fKeyID=16) (both at AgriFood Economics Centre and Swedish University of Agricultural Sciences, Sweden)_
 
 #### Contents
 [Introduction](#introduction) | [Objectives](#objectives) | [Mathematical description](#mathematical-description) | [Parameters and data needs](#parameters-and-data-needs) | [Accounting for model specifics](#accounting-for-model-specifics) | [Benchmarking](#benchmarking) | [Technical documentation](#technical-documentation) | [Estimations of trade costs](#estimations-of-trade-costs) | [References](#references) | [Appendix](#appendix)
