@@ -3,14 +3,17 @@
 # A Spatial Price Equilibrium (SPE) trade module
 Wolfgang Britz and Torbjörn Jansson
 
+#### Contents
+[Introduction](#introduction) | [Objectives](#objectives) | [Mathematical description](#mathematical-description) | [Parameters and data needs](#parameters-and-data-needs) | [Accounting for model specifics](#accounting-for-model-specifics) | [Benchmarking](#benchmarking) | [Technical documentation](#technical-documentation) | [Estimations of trade costs](#estimations-of-trade-costs) | [References](#references) | [Appendix](#appendix)
 
-
-## Preface
+## Introduction
 This document provides a documentation of the Spatial Price Equilibrium module which transfers the conceptual and methodological developments from Task T2.2 by UBO and Task 2.3 by SLU into a BATMODEL module realized in GAMS. The module was tested both with CGEBox (Britz and Van der Mensbrugghe 2018) as a GTAP based Computable General Equilibrium (CGE) and the Partial Equilibrium (PE) model CAPRI (ref) for agro-food markets. As this is the first draft of a module documentation and the first module implementation in Task T7.2 of BATMODEL, it is rather detailed with regard to the technical implementation.
 
 In the following text, a target model denotes the existing PE or CGE model into which a BATMODEL module shall be integrated. The development process in BATMODEL ensures that the implementation of each module in at least two target models is tested. The first one is the PE or CGE model where a related modelling team is involved in the conventional, methodological and technical work in one for the working packages 1-6 underlying the module, the second and further ones were agreed during the proposal writing and documented in the DOW. It is generally ensured that not all tested target models use the same Algebraic Modelling Language (GAMS or GEMPACK).
 
 This module is hence to some degree an exception as Task 2.2 and Task 2.3 both develop a solution around the same methodological core, but matching either the implementation in a PE or CGE. This provides a kind of natural test ground for the test of a modular implementation.
+
+[Go to top of page](#contents)
 
 ## Objectives
 The objective of the BATMODEL SPE Module is to depict the composition of bi-lateral import shares for a product as a cost minimization problem under the assumption of homogenous products (i.e. no quality differentiation according to the origin). The resulting spatial arbitrage conditions of the Kuhn-Tucker-Type are at the core of the so-called Takayama-Judge type of trade models (Takayama and Judge 1964). The spatial arbitrage solution has two advantages over the usual Armington implementation based on Constant-Elasticity-of-Substitution functions. First, as it implies a homogenous product quality of all imported quantities independent from where they stem, adding up of the individual bi-lateral import quantities to total imports is guaranteed, in opposite to the non-linear utility or production possibility CES aggregator. Second, and even more important, it allows for emerging and vanishing trade flows.
@@ -20,6 +23,8 @@ This solution is not very frequent in PE and CGE work, for three main reasons. F
 Anania 2010 developed a single market model for Bananas based on spatial arbitrage. Nolte et al. 2012 depicted in detail the EU sugar market with its A,B, and C sugar production and related quota regimes in a SPE model. Similarly, Wieck et al. 2012 analysed regulatory policies related to avian influenca in a single market SPE model, with a methodological focus of calibrating the model to observed trade flows. Related to this, Jansson and Heckelei 2009 propose a trade cost estimator.
 
 The sole larger scale agro-food modelling system in the European research community using the spatial arbitrage condition embedded in the SPE framework is GLOBIOM (Valin et al. 2013). Similar to what is proposed in here and inspired by Positive Mathematical Programming (Howitt 1995), GLOBIOM let per unit transport costs increase in traded quantities.
+
+[Go to top of page](#contents)
 
 ## Mathematical description
 Let $rImpSpe$  denote importer and $rExpSpe$ exporter regions, $iSpe$ the product and $tSpe$ the solved time point. $xmtSpe$ denotes the total (given) import quantity and $xwSpe$ a vector of (potential) bilateral import quantities.
@@ -57,9 +62,13 @@ The SPE model with increasing trade costs needs additional data compared to trad
 
 Information for the parameterization can come from several sources, including (but not exclusively) (a) direct estimation of the trade cost function using information on trade volumes and price differentials, (b) imputed values from considerations such as plausible elasticities. In this project, for the CAPRI implementation, we initially attempted to use approach (a), but were unable to find stable and significant estimates that had the useful (positive) sign for the the derivative of the marginal trade costs. A brief report on those estimation attempts is found at the end of this documentation. Consequently, both implementations here (CAPRI and CGE-BOX) currently rely on assumptions that give numerically stable systems.
 
+[Go to top of page](#contents)
+
 ## Accounting for model specifics
 The non-specified trade cost equation (2) shown above highlights a key challenge for a transferable implementation of modules in general. Technical solutions have been found, as discussed below, to bridge differences in model mnemonics and name-spacing. But there are instances where the targeted model types differ in structure to an extent where a general solution is not possible. Here, it must become possible to introduce in an easy way the model specifics in the general code. The use of **globals** in GAMS (which are just text replacements) to add equations to a model can help here.
 Another useful outcome of the trial implementation in CGEBox and CAPRI is the finding that it might be beneficial to leave the tested target model specifics in the GAMS code based on **$ifthen … $else** structures. With this, during the development and testing phase, coders can continue to use the versioning system without the need of repeated integration of model specifics in the module code. Even more important, later users working with another target model can use these existing implementations as useful examples.
+
+[Go to top of page](#contents)
 
 ## Benchmarking
 ### FOC conditions
@@ -71,6 +80,8 @@ For CGE models, changes to the per unit transport cost imply that also global de
 
 ### Unobserved flows
 Price and transport costs for non-observed flows are usually unknown, but must be introduced into the modelling framework in order to model emerging trade flows. In the typical data bases, neither estimates of trade cost nor of trade protection are available …
+
+[Go to top of page](#contents)
 
 ## Technical documentation
 The technical documentation discusses the implementation of the SPE module in CGEBox and in CAPRI to show how the modularisation and transferability is achieved for the GAMS code.
@@ -251,9 +262,13 @@ The module comprises optional code for a pre-solve for the SPE markets, only (sp
 ## Estimations of trade costs
 In our attempts to estimate the trade cost function (2), we assumed that the marginal trade cost is a linear, increasing function of trade volume. This functional form was chosen because it was deemed to be the simplest possible form that satisfies the curvature condition for an inner solution of trade flows (marginally increasing trade costs) and is flexible enough to both calibrate to observed trade (by shifting the intercept) and approximate a wide range of trade elasticities (by the slope term). We assumed that marginal trade costs are defined by:
 
+Eq. 5
+
    $$ trdCostSpe_{rExpSpe,iSpe,rImpSpe,tSpe} = a_{rExpSpe,iSpe,rImpSpe,tSpe} + b_{rExpSpe,iSpe,rImpSpe,tSpe}xwSpe_{rExpSpe,iSpe,rImpSpetSpe} $$
 
 In order to obtain a sufficient number of degrees of freedom for estimation, we had to assume that the trade costs are identical for all country pairs and all years, i.e. $a_{rExpSpe,iSpe,rImpSpe} = a_{iSpe}$ and  $b_{rExpSpe,iSpe,rImpSpe} = b_{iSpe}$. Moreover, we only carry out the estimation for observed trade flows, so that equation (4) holds with equality. Assuming, by homogeneity of products in the SPE model, that the CIF prices are the same for all trade flows to each importer and that FOP prices the same to all export destimations, lets us re-arranginge equations 2-4 to define the following estmating equation:
+
+Eq. 6
 
   $$ pmCifSpe_{iSpe,rImpSpe,tSpe} - peFobSpe_{rExpSpe,iSpe,tSpe} = a_{iSpe} + b_{iSpe}xwSpe_{rExpSpe,iSpe,rImpSpe,tSpe} + \epsilon_{rImpSpe,iSpe,rExpSpe,tSpe} $$
 
@@ -261,9 +276,9 @@ where $epsilon_{rImpSpe,iSpe,rExpSpe,tSpe}$ is the iid error term and all other 
 
 The data used to estimate the parameters of the SPE model comes from several sources. The data covers 11 food products from the CAPRI database, for the years 2000–2017. See Table 1 for a list of CAPRI products that are included in the estimation.
 
-   * Data on bilateral trade flows (quantities), $x_ij$, is readily available from CAPRI.
+   * Data on bilateral trade flows (quantities), $xwSpe_{rExpSpe,iSpe,rImpSpe,tSpe}$, is readily available from CAPRI.
    * Production and yield data (used in the IV regressions) are taken from FAOstat. We generate production-weighted yields aggregated to CAPRI product level.
-   * Data on the trade unit values (TUVs) both for FOB and CIF prices are used to proxy for producer prices ($p_{jt}^{prd}$) and market prices ($p_{it}^{mrk}$) respectively, and are taken from CEPII’s Trade Unit Value Database.
+   * Data on the trade unit values (TUVs) both for FOB and CIF prices ($peFobSpe_{rExpSpe,iSpe,tSpe}$) and market prices ($pmCifSpe_{iSpe,rImpSpe,tSpe}$), are taken from CEPII’s Trade Unit Value Database.
    * We merge the datasets using a concordance between FAO, CAPRI and HS product codes.
    * The country codes in CAPRI do not always correspond to Iso codes, so we manually convert some to ISO 3166-1 alpha-2, then merge with the other data using CEPII’s GeoDist country code concordance.
    * The different data sources use different product classification systems. The traded products in CAPRI are aggregates of FAO product groups while the TUV data uses the HS2012 classification system. Hence, CAPRI products are mapped to HS2012 products to be able to find the needed TUV data. As the CAPRI products are aggregates of several HS products, we need to average the TUV data to get suitable values for CAPRI products. In order to get reasonable averages we use trade value shares as weights. Trade values are gathered from BACI.
@@ -274,11 +289,62 @@ The main independent variable of interest is the traded quantity. The SPE model 
 We instrument traded quantity with contemporaneous and lagged production in both the origin and destination countries, following Ferguson and Gars (2020). We use an instrument in order to avoid the problem of reverse causation, whereby higher price gaps between FOB and CIF lead to less trade.
 We perform separate regressions for each CAPRI product. In the final specification we first-difference the data, which deals with time series issues of cointegration. First differencing the data subsumes country-pair*year fixed effects. We include a set of year fixed effects to control for changes in the FOB-CIF price gap that is year-specific, which could include annual variation in shipping costs that affects all bilateral trade flows. We cluster the standard errors at the origin country and destination country levels.
 
+#### Table 1: List of CAPRI products included in estimation
+
+CAPRI |   |   |  
+-- | -- | -- | --
+APPL | FRMI | POTA | TABO
+BARL | MAIZ | PULS | TAGR
+CITR | OATS | RAPE | TEAS
+COCO | OCER | RICE | TEXT
+COFF | OCRO | RYEM | TOBA
+EGGS | OFRU | SOYA | TOMA
+FENI | OVEG | SUNF | WHEA
+
+The results of the estimation of b for each CAPRI product are summarized in Table 2. Estimation was feasible for 24 of the 28 CAPRI products. The sign for the point estimates are positive for 10 cases, none of which are statistically significant. 
+One potential reason for the poor results is that economies of scale in international trade could imply that larger traded quantities leads to narrower FOB-CIF spreads. Such a relationship would lead to a negative relationship between trade volumes and variable trade costs.
+
+#### Table 2: Estimation results
+
+CAPRI product | Point estimate | Standard error | t-statistic
+-- | -- | -- | --
+APPL | -.0018484 | .03031536 | -.0609724
+BARL | .00230184 | .00619097 | .3718055
+CITR | -.00753768 | .00631784 | -1.193079
+COCO | .02278589 | .01991765 | 1.144005
+COFF | -.01689779 | .05863389 | -.2881915
+EGGS | -.58064429 | .41983026 | -1.383045
+FENI | .00031576 | .0005127 | .6158697
+FRMI | .30013815 | .28948347 | 1.036806
+MAIZ | -.00224085 | .0052673 | -.4254278
+OATS | -.02013938 | .02749665 | -.7324303
+OCER | -.00029022 | .00397067 | -.0730906
+OCRO |   |   |  
+OFRU | .01437344 | .0563718 | .2549757
+OVEG | -.08258545 | .02699937 | -3.058791
+POTA | -.00287541 | .00344988 | -.8334813
+PULS | .00029336 | .00615008 | .047701
+RAPE | -.00002579 | .00235013 | -.0109723
+RICE |   |   |  
+RYEM |   |   |  
+SOYA | .01261857 |   |  
+SUNF | -.09239103 | .06275301 | -1.472296
+TABO | .66030636 | .41551684 | 1.589121
+TAGR | -.0505731 | .04574602 | -1.105519
+TEAS | 4.1322896 | 3.374461 | 1.224578
+TEXT | -.0200967 | .0352617 | -.5699299
+TOBA | -1.9881695 | 1.8844172 | -1.055058
+TOMA | -.12683578 | .11333719 | -1.119101
+WHEA | -.00183875 | .00128465 | -1.431319
+
+[Go to top of page](#contents)
 
 ## References
 Anania, G., 2010. EU Economic Partnership Agreements and WTO negotiations. A quantitative assessment of trade preference granting and erosion in the banana market. _Food Policy, 35(2), pp.140-153_
 
 Britz, W., van der Mensbrugghe, D. (2018): CGEBox: A Flexible, Modular and Extendable Framework for CGE Analysis in GAMS, _Journal of Global Economic Analysis 3(2): 106-176_
+
+Ferguson, Shon and Johan Gars (2020). Measuring the Impact of Agricultural Production Shocks on International Trade Flows. _European Review of Agricultural Economics 47(3), 1094–1132_. [DOI: 10.1093/erae/jbz013](https://doi.org/10.1093/erae/jbz013)
 
 Howitt, R.E., 1995. Positive mathematical programming. _American journal of agricultural economics, 77(2), pp.329-342_
 
@@ -291,6 +357,103 @@ Takayama, T. and Judge, G.G., 1964. Equilibrium among spatially separated market
 Valin, H., Havlík, P., Forsell, N., Frank, S., Mosnier, A., Peters, D., Hamelinck, C., Spöttle, M. and van den Berg, M., 2013. Description of the GLOBIOM (IIASA) model and comparison with the MIRAGE-BioF (IFPRI) model. _Crops, 8(3.1), p.10_
 
 Wieck, C., Schlüter, S.W. and Britz, W., 2012. Assessment of the impact of avian influenza–related regulatory policies on poultry meat trade and welfare. _The World Economy, 35(8), pp.1037-1052_
+
+## Appendix
+
+#### Table A1. Concordance between HS and CAPRI product codes used in estimation (after merging with TUV and BACI data)
+
+hs | capri | hs | capri | hs | capri | hs | capri
+-- | -- | -- | -- | -- | -- | -- | --
+80810 | APPL | 80590 | CITR | 40390 | FRMI | 80440 | OFRU
+81330 | APPL | 80540 | CITR | 40410 | FRMI | 80450 | OFRU
+190190 | BARL | 200911 | CITR | 170290 | HFCS | 80720 | OFRU
+110710 | BARL | 40299 | COCM | 170260 | HFCS | 80940 | OFRU
+110720 | BARL | 40291 | COCM | 10511 | ICHI | 81010 | OFRU
+110419 | BARL | 180620 | COCO | 10599 | ICHI | 81020 | OFRU
+230240 | BARL | 180631 | COCO | 10410 | ILAM | 81090 | OFRU
+20220 | BEEF | 180690 | COCO | 10420 | ILAM | 200791 | OFRU
+20230 | BEEF | 180632 | COCO | 10310 | IPIG | 200899 | OFRU
+160250 | BEEF | 180610 | COCO | 10391 | IPIG | 200990 | OFRU
+20130 | BEEF | 180500 | COCO | 10392 | IPIG | 80420 | OFRU
+21020 | BEEF | 180100 | COCO | 110220 | MAIZ | 200710 | OFRU
+20120 | BEEF | 180320 | COCO | 100590 | MAIZ | 200190 | OFRU
+160210 | BEEF | 180310 | COCO | 110313 | MAIZ | 200600 | OFRU
+20210 | BEEF | 90121 | COFF | 100510 | MAIZ | 200820 | OFRU
+160300 | BEEF | 210130 | COFF | 230210 | MAIZ | 81350 | OFRU
+20110 | BEEF | 90111 | COFF | 230310 | MAIZ | 200819 | OFRU
+220720 | BIOE | 90122 | COFF | 170390 | MOLA | 81190 | OFRU
+220710 | BIOE | 90112 | COFF | 170310 | MOLA | 80290 | OFRU
+350190 | CASE | 40120 | CREM | 110412 | OATS | 81040 | OFRU
+350110 | CASE | 230330 | DDGS | 110422 | OATS | 80212 | OFRU
+10290 | CATT | 40819 | EGGS | 100890 | OCER | 80232 | OFRU
+40690 | CHES | 40899 | EGGS | 110319 | OCER | 200860 | OFRU
+40610 | CHES | 40811 | EGGS | 110423 | OCER | 80410 | OFRU
+40620 | CHES | 40891 | EGGS | 110429 | OCER | 81320 | OFRU
+40630 | CHES | 71490 | FENI | 100830 | OCER | 81340 | OFRU
+40640 | CHES | 71410 | FENI | 100810 | OCER | 200880 | OFRU
+80510 | CITR | 71420 | FENI | 81110 | OFRU | 81310 | OFRU
+80520 | CITR | 40110 | FRMI | 200799 | OFRU | 200830 | OFRU
+200919 | CITR | 40310 | FRMI | 80430 | OFRU | 80211 | OFRU
+80930 | OFRU | 230620 | OTHC | 200310 | OVEG | 71021 | OVEG
+200870 | OFRU | 230610 | OTHC | 70310 | OVEG | 71029 | OVEG
+200891 | OFRU | 230660 | OTHC | 70320 | OVEG | 70390 | OVEG
+81120 | OFRU | 230650 | OTHC | 70490 | OVEG | 71030 | OVEG
+81290 | OFRU | 230500 | OTHC | 70610 | OVEG | 200560 | OVEG
+200840 | OFRU | 151790 | OTHO | 70410 | OVEG | 70420 | OVEG
+80231 | OFRU | 151529 | OTHO | 70511 | OVEG | 70890 | OVEG
+110630 | OFRU | 151710 | OTHO | 70519 | OVEG | 70529 | OVEG
+200850 | OFRU | 151319 | OTHO | 70700 | OVEG | 70521 | OVEG
+80222 | OFRU | 151590 | OTHO | 70820 | OVEG | 71140 | OVEG
+80221 | OFRU | 151530 | OTHO | 70951 | OVEG | 121292 | OVEG
+80910 | OFRU | 151519 | OTHO | 70960 | OVEG | 151190 | PLMO
+81030 | OFRU | 151620 | OTHO | 70810 | OVEG | 151110 | PLMO
+81400 | OFRU | 150890 | OTHO | 70970 | OVEG | 151329 | PLMO
+81210 | OFRU | 151311 | OTHO | 70690 | OVEG | 151321 | PLMO
+150910 | OLIO | 151800 | OTHO | 200540 | OVEG | 152200 | PLMO
+150990 | OLIO | 151550 | OTHO | 200559 | OVEG | 160100 | PORK
+151000 | OLIO | 151211 | OTHO | 71022 | OVEG | 20329 | PORK
+200811 | OOIL | 180400 | OTHO | 71290 | OVEG | 20322 | PORK
+120740 | OOIL | 151521 | OTHO | 200110 | OVEG | 21019 | PORK
+120799 | OOIL | 151229 | OTHO | 200510 | OVEG | 160249 | PORK
+120999 | OOIL | 151610 | OTHO | 200520 | OVEG | 21012 | PORK
+120400 | OOIL | 151511 | OTHO | 70920 | OVEG | 160241 | PORK
+120810 | OOIL | 151221 | OTHO | 200551 | OVEG | 21011 | PORK
+120760 | OOIL | 150810 | OTHO | 71220 | OVEG | 20321 | PORK
+120890 | OOIL | 200410 | OVEG | 70940 | OVEG | 20311 | PORK
+120791 | OOIL | 71090 | OVEG | 71040 | OVEG | 20312 | PORK
+120730 | OOIL | 71080 | OVEG | 71190 | OVEG | 20319 | PORK
+120300 | OOIL | 200490 | OVEG | 121299 | OVEG | 160242 | PORK
+230690 | OTHC | 200580 | OVEG | 70930 | OVEG | 70190 | POTA
+71010 | POTA | 20442 | SGMT | 80620 | TAGR | 220410 | TWIN
+190300 | POTA | 20443 | SGMT | 80610 | TAGR | 220421 | TWIN
+70110 | POTA | 20450 | SGMT | 220430 | TAGR | 220429 | TWIN
+110510 | POTA | 20422 | SGMT | 210120 | TEAS | 220510 | TWIN
+110520 | POTA | 20410 | SGMT | 90230 | TEAS | 220590 | TWIN
+160220 | POUM | 20441 | SGMT | 90240 | TEAS | 110100 | WHEA
+160239 | POUM | 20430 | SGMT | 90210 | TEAS | 190219 | WHEA
+20742 | POUM | 20423 | SGMT | 90220 | TEAS | 190540 | WHEA
+160231 | POUM | 20421 | SGMT | 90300 | TEAS | 190590 | WHEA
+20741 | POUM | 40210 | SMIP | 520100 | TEXT | 190490 | WHEA
+121490 | PULS | 210310 | SOYA | 530130 | TEXT | 190120 | WHEA
+71310 | PULS | 210390 | SOYA | 530310 | TEXT | 190410 | WHEA
+71340 | PULS | 210610 | SOYA | 530390 | TEXT | 190211 | WHEA
+71390 | PULS | 230400 | SOYC | 530129 | TEXT | 190510 | WHEA
+71333 | PULS | 150790 | SOYO | 530110 | TEXT | 190520 | WHEA
+71339 | PULS | 150710 | SOYO | 530121 | TEXT | 110311 | WHEA
+71320 | PULS | 110813 | STAR | 530290 | TEXT | 110900 | WHEA
+71332 | PULS | 170199 | SUGA | 530210 | TEXT | 230230 | WHEA
+120929 | PULS | 170490 | SUGA | 240220 | TOBA | 110430 | WHEA
+71331 | PULS | 170191 | SUGA | 240210 | TOBA | 40221 | WMIO
+110610 | PULS | 170112 | SUGA | 240290 | TOBA | 40229 | WMIO
+230250 | PULS | 170410 | SUGA | 240399 | TOBA |   |  
+71350 | PULS | 170230 | SUGA | 240120 | TOBA |   |  
+210330 | RAPE | 170220 | SUGA | 240130 | TOBA |   |  
+120750 | RAPE | 170240 | SUGA | 240110 | TOBA |   |  
+100630 | RICE | 230630 | SUNC | 240391 | TOBA |   |  
+110290 | RICE | 120600 | SUNF | 70200 | TOMA |   |  
+100640 | RICE | 151219 | SUNO | 200210 | TOMA |   |  
+100610 | RICE | 200570 | TABO | 200290 | TOMA |   |  
+100620 | RICE | 71120 | TABO | 200950 | TOMA |   |  
 
 
 ![BATModel_EUAcknowledgement](https://github.com/BATModules/BATModules/blob/main/images/BATModel_EUAcknowledgement_bottom.png)
