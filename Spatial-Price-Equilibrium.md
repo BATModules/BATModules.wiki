@@ -57,6 +57,8 @@ Eq. 4
 
 This Kuhn-Tucker-Karush relation (the product of the variable and the equation slack is zero) is not strictly convex as all derivatives become zero at the final solution: if the slack is zero, there is no change in the equation if the variable is moved and vice versa. We will come back to this challenge for gradient based solvers below.
 
+[Go to top of page](#contents)
+
 ## Parameters and data needs
 The SPE model with increasing trade costs needs additional data compared to traditional Armington style models, because it does not only require information on per unit trade costs, but also on how quickly the marginal trade costs increase as a function of trade volume. Depending on the functional form chosen for the implementation of the trade cost function (2), the type of information required can be slightly different, and may include cross-flow terms, cross product terms, or information about the second-order derivatives of the trade cost function.
 
@@ -258,6 +260,8 @@ The aim is to reduce the infeasibilities in this market to a point where a sub-s
 
 ### Optional code
 The module comprises optional code for a pre-solve for the SPE markets, only (spe_presolve.gms), as used in CGEBox. A generalization of this code is not intended, but it can serve as a starting point to develop such a facility for another target model.
+
+[Go to top of page](#contents)
 
 ## Estimations of trade costs
 In our attempts to estimate the trade cost function (2), we assumed that the marginal trade cost is a linear, increasing function of trade volume. This functional form was chosen because it was deemed to be the simplest possible form that satisfies the curvature condition for an inner solution of trade flows (marginally increasing trade costs) and is flexible enough to both calibrate to observed trade (by shifting the intercept) and approximate a wide range of trade elasticities (by the slope term). We assumed that marginal trade costs are defined by:
