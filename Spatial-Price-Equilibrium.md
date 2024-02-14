@@ -3,7 +3,7 @@
 # A Spatial Price Equilibrium (SPE) trade module
 Wolfgang Britz and Torbjörn Jansson
 
-UNDER DEVELOPMENT, PLEASE HAVE PATIENCE... /TJ
+
 
 ## Preface
 This document provides a documentation of the Spatial Price Equilibrium module which transfers the conceptual and methodological developments from Task T2.2 by UBO and Task 2.3 by SLU into a BATMODEL module realized in GAMS. The module was tested both with CGEBox (Britz and Van der Mensbrugghe 2018) as a GTAP based Computable General Equilibrium (CGE) and the Partial Equilibrium (PE) model CAPRI (ref) for agro-food markets. As this is the first draft of a module documentation and the first module implementation in Task T7.2 of BATMODEL, it is rather detailed with regard to the technical implementation.
@@ -248,7 +248,34 @@ The aim is to reduce the infeasibilities in this market to a point where a sub-s
 ### Optional code
 The module comprises optional code for a pre-solve for the SPE markets, only (spe_presolve.gms), as used in CGEBox. A generalization of this code is not intended, but it can serve as a starting point to develop such a facility for another target model.
 
-### References
+## Estimations of trade costs
+In our attempts to estimate the trade cost function (2), we assumed that the marginal trade cost is a linear, increasing function of trade volume. This functional form was chosen because it was deemed to be the simplest possible form that satisfies the curvature condition for an inner solution of trade flows (marginally increasing trade costs) and is flexible enough to both calibrate to observed trade (by shifting the intercept) and approximate a wide range of trade elasticities (by the slope term). We assumed that marginal trade costs are defined by:
+
+   $$ trdCostSpe_{rExpSpe,iSpe,rImpSpe,tSpe} = a_{rExpSpe,iSpe,rImpSpe,tSpe} + b_{rExpSpe,iSpe,rImpSpe,tSpe}xwSpe_{rExpSpe,iSpe,rImpSpetSpe} $$
+
+In order to obtain a sufficient number of degrees of freedom for estimation, we had to assume that the trade costs are identical for all country pairs and all years, i.e. $a_{rExpSpe,iSpe,rImpSpe} = a_{iSpe}$ and  $b_{rExpSpe,iSpe,rImpSpe} = b_{iSpe}$. Moreover, we only carry out the estimation for observed trade flows, so that equation (4) holds with equality. Assuming, by homogeneity of products in the SPE model, that the CIF prices are the same for all trade flows to each importer and that FOP prices the same to all export destimations, lets us re-arranginge equations 2-4 to define the following estmating equation:
+
+  $$ pmCifSpe_{iSpe,rImpSpe,tSpe} - peFobSpe_{rExpSpe,iSpe,tSpe} = a_{iSpe} + b_{iSpe}xwSpe_{rExpSpe,iSpe,rImpSpe,tSpe} + \epsilon_{rImpSpe,iSpe,rExpSpe,tSpe} $$
+
+where $epsilon_{rImpSpe,iSpe,rExpSpe,tSpe}$ is the iid error term and all other variables as defined above.
+
+The data used to estimate the parameters of the SPE model comes from several sources. The data covers 11 food products from the CAPRI database, for the years 2000–2017. See Table 1 for a list of CAPRI products that are included in the estimation.
+
+   * Data on bilateral trade flows (quantities), $x_ij$, is readily available from CAPRI.
+   * Production and yield data (used in the IV regressions) are taken from FAOstat. We generate production-weighted yields aggregated to CAPRI product level.
+   * Data on the trade unit values (TUVs) both for FOB and CIF prices are used to proxy for producer prices ($p_{jt}^{prd}$) and market prices ($p_{it}^{mrk}$) respectively, and are taken from CEPII’s Trade Unit Value Database.
+   * We merge the datasets using a concordance between FAO, CAPRI and HS product codes.
+   * The country codes in CAPRI do not always correspond to Iso codes, so we manually convert some to ISO 3166-1 alpha-2, then merge with the other data using CEPII’s GeoDist country code concordance.
+   * The different data sources use different product classification systems. The traded products in CAPRI are aggregates of FAO product groups while the TUV data uses the HS2012 classification system. Hence, CAPRI products are mapped to HS2012 products to be able to find the needed TUV data. As the CAPRI products are aggregates of several HS products, we need to average the TUV data to get suitable values for CAPRI products. In order to get reasonable averages we use trade value shares as weights. Trade values are gathered from BACI.
+   * We merge with data on distance between countries and other country-pair-specific controls using CEPII data.
+	
+The dependent variable is the difference between the FOB and CIF TUV for each bilateral trade flow.
+The main independent variable of interest is the traded quantity. The SPE model predicts that b>0. Our null hypothesis is that b=0.
+We instrument traded quantity with contemporaneous and lagged production in both the origin and destination countries, following Ferguson and Gars (2020). We use an instrument in order to avoid the problem of reverse causation, whereby higher price gaps between FOB and CIF lead to less trade.
+We perform separate regressions for each CAPRI product. In the final specification we first-difference the data, which deals with time series issues of cointegration. First differencing the data subsumes country-pair*year fixed effects. We include a set of year fixed effects to control for changes in the FOB-CIF price gap that is year-specific, which could include annual variation in shipping costs that affects all bilateral trade flows. We cluster the standard errors at the origin country and destination country levels.
+
+
+## References
 Anania, G., 2010. EU Economic Partnership Agreements and WTO negotiations. A quantitative assessment of trade preference granting and erosion in the banana market. _Food Policy, 35(2), pp.140-153_
 
 Britz, W., van der Mensbrugghe, D. (2018): CGEBox: A Flexible, Modular and Extendable Framework for CGE Analysis in GAMS, _Journal of Global Economic Analysis 3(2): 106-176_
