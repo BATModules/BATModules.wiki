@@ -146,7 +146,7 @@ For some commodities, like primary production, physical quantities can be obtain
 Quantities are initialized such that they match standard GTAP v7 model variables. Getting updated quantities requires addition of code to a model linking the additions to the database to model variables. The table above matches the quantity coefficients to standard GTAP v7 model variables. The associate code uses standard update statements to provide quantities in the updated basedata file. The model code does not create any feedback from the updated quantity coefficients to the rest of the model, the module thus does not affect model results. 
 
 
-##3 Regionalized material balances
+### Regionalized material balances
 
 Using our quantity coefficients we derive regionalized material balances. These first of all provide a check on the consistency of the data, especially relevant for updated quantities from model simulations. CGE models generally operate using value-based CES functions that satisf accounting equations in dollar value terms but may violate physical balances. {tod: add refe to CRESH literature etc.]. Their second purpose is to prepare data in such that we can derive the Leontief inverse describing all direct and indirect flows along global supply chains.
 
