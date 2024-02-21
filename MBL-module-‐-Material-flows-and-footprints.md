@@ -306,7 +306,7 @@ This can greatly reduce the size of the matrix in case data are only provided fo
 
 ## GEMPACK implementation
 
-This section describes how the mathematical formulation of the module is translated into GEMPACK code with specific pointers relevant for a GEMPACK-based implementation. The GEMPACK code described here is available from the BATmodule GitHub [#addlinktorepo]. Note that the implementation follows the BATModel coding guidelines, including a short code (MBL_ for material balances) added to module-specific elements to minimize the risk of duplicating names in target models. The code consists of three parts: (1) adding new quantity coefficients to the model database (MBL_DatabaseAddition), (2) add-one module for the target model 
+This section describes how the mathematical formulation of the module is translated into [GEMPACK code](https://github.com/BATModules/BATModules/tree/main/MatFLowsAndFootPrints) with specific pointers relevant for a GEMPACK-based implementation. Note that the implementation follows the BATModel coding guidelines, including a short code (MBL_ for material balances) added to module-specific elements to minimize the risk of duplicating names in target models. The code consists of three parts: (1) adding new quantity coefficients to the model database (MBL_DatabaseAddition), (2) add-one module for the target model 
 updating the quantities with model variables (MBL_ModelAddition), (3) post-simulation calculation of material balances, Leontief inversion and footprints (MBL_PostSimBalancesAndFootPrints).
 
 Each piece of code has been structured such that the links to target models is as straightforward as possible using the following sections:
