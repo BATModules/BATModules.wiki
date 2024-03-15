@@ -35,30 +35,35 @@ graph TB
 ```
 
 # Implementation of the interface for a CGE model
-The implementation for MIRAGE consists of two files, present in the code repository. These two files can be inspected in order to understand what data the CGE model needs to provide (by ???.gms in the example, resulting in the contents of X), and how to instruct CAPRI to interpret the data in the proper way. The latter is the actual definition of the interface between the models, and it is done for the case of MIRAGE in mirage.gms.
+The implementation for MIRAGE consists of two files, present in the code repository. These two files can be inspected in order to understand what data the CGE model needs to provide (by "Make X" in the example, resulting in the contents of X), and how to instruct CAPRI to interpret the data in the proper way. The latter is the actual definition of the interface between the models, and it is done for the case of MIRAGE in mirage.gms.
 
-The interface, as exemplified by mirage.gms, is implemented using GAMS environmental variables (strings) defined by $set and $macro. The $set commands defines the names of the symbols to look for in the GDX file (X), whereas the $macro strings define how to read the MM parameters, essentially the order of indices but also converting the unit to the expected one (e.g. percent). The following table lists the required symbols, briefly explains their meaning, and provides an example for the MIRAGE implementation.
+The interface, as exemplified by mirage.gms, is implemented using GAMS environmental variables (strings) defined by $set and $macro. The $set commands defines the names of the symbols to look for in the GDX file (X), whereas the $macro strings define how to read the MM parameters, essentially the order of indices but also converting the unit to the expected one (e.g. percent). The following table lists the required $set strings, which also is the list of symbols that the CGE model needs to send to CAPRI. The first column shows the name of the string variable in CAPRI, the second briefly explains its meaning, and the third provides the string value in the MIRAGE implementation as example. Note that for the interface to work, the file pointed to in the string %file_MM% (the first line) must contain all the symbols that follow in the remaining rows in the third column of the table.
 
 
-| Type | Name | Example from link with MIRAGE | Explanation |
-| ---- | ---- | ----------------------------- | ----------- |
-| $set | file_MM | pol_input\link_cge\results_mirage_ceta_wp1.gdx | Location of GDX-file with input data from MM (relative or absolute path) |
-| $set | par_priceChgMmTrad | Price_Producer_Change | GDX symbol containing producer price changes |
-| $set | par_priceChgMmEndw     | Price_Changes | GDX symbol containing endowment price changes |
-| $set | par_quantMmTrad        | Prod_Volume | GDX symbol containing production quantities (at constant price, for quality check) |
-| $set | par_quantChgMmTrad     | Prod_Volume_Changes | GDX symbol containing production quantity changes (at constant price, for quality check) |
-| $set | par_endwShareBaseline  | Share_Baseline | GDX symbol containing the baseline shares of Endowments in Sectors |
-| $set | set_mmTrad             | sector_mirage | Set containing tradable commodities |
-| $set | set_mmEndw             | ENDW_COMM_mirage | Set containing endowment commodities |
-| $set | set_mmReg              | Countries_mirage | Set containing regions |
-| $set | map_GTAP_to_mmTrad     | Map_i | Mapping of GTAP to MM tradable sectors |
-| $set | map_GTAP_to_mmEndw     | Map_ENDW_COMM | Mapping of GTAP to MM endowments |
-| $set | map_GTAP_to_mmReg      | Map_r | Mapping of GTAP to MM regions |
-| $macro | m_priceChgMmTrad(mmReg,mmTrad)           | Price_Producer_Change(mmTrad,mmReg)*100 | Producer price changes (percent) for outputs and inputs  |
-| $macro | m_priceChgMmEndw(mmReg,mmEndw,mmTrad)    | Price_Changes(mmEndw,mmTrad,mmReg)*100 | Endowment price changes (percent) |
-| $macro | m_quantMmTrad(mmReg,mmTrad)              | Prod_Volume(mmTrad,mmReg,"2030","sim") | Volumes (constant dollar) |
-| $macro | m_quantChgMmTrad(mmReg,mmTrad)           | Prod_Volume_Changes(mmTrad,mmReg,"2030","sim")*100 | Volume changes (percent) |
-| $macro | m_endwShareBaseline(mmReg,mmEndw,mmTrad) | Share_Baseline(mmEndw,mmTrad,mmReg) | Cost shares of each endowment in each sector in the baseline |
+| $set | Explanation | Example string in link with MIRAGE |
+| ---- | ----------- | ---------------------------------- |
+| file_MM                | Location of GDX-file with input data from MM (relative or absolute path) | `pol_input\link_cge\results_mirage_ceta_wp1.gdx` |
+| par_priceChgMmTrad     | GDX symbol containing producer price changes | `Price_Producer_Change` |
+| par_priceChgMmEndw     | GDX symbol containing endowment price changes | `Price_Changes` |
+| par_quantMmTrad        | GDX symbol containing production quantities (at constant price, for quality check) | `Prod_Volume` |
+| par_quantChgMmTrad     | GDX symbol containing production quantity changes (at constant price, for quality check) | `Prod_Volume_Changes` |
+| par_endwShareBaseline  | GDX symbol containing the baseline shares of Endowments in Sectors | `Share_Baseline` |
+| set_mmTrad             | Set containing tradable commodities | `sector_mirage` |
+| set_mmEndw             | Set containing endowment commodities | `ENDW_COMM_mirage` |
+| set_mmReg              | Set containing regions | `Countries_mirage` |
+| map_GTAP_to_mmTrad     | Mapping of GTAP to MM tradable sectors | `Map_i` |
+| map_GTAP_to_mmEndw     | Mapping of GTAP to MM endowments | `Map_ENDW_COMM` |
+| map_GTAP_to_mmReg      | Mapping of GTAP to MM regions | `Map_r` |
+
+The interface also uses instructions regarding how to interpret the symbols. This is needed in case the order of the indices is not the same in both models. The translation is done using the GAMS "$macro" facility, where the string in the macro command is parsed and interpreted as if it were a function, and the arguments re-arranged to match according to the names used in the definition. The list of macros is given in the table below, with examples from the link with Mirage. For instance, in the first line, if we use (in CAPRI) the string m_priceChgMmTrad(mmReg,mmTrad) it will replace that use by the expression "Price_Producer_Change(mmTrad,mmReg)*100", i.e. turning the indices around and multiplying by 100. 
+
+| $macro | Explanation | Example string in link with mirage |
+| ------ | ----------- | --------------------------- |
+| m_priceChgMmTrad(mmReg,mmTrad)           | Producer price changes (percent) for outputs and inputs | `Price_Producer_Change(mmTrad,mmReg)*100` |
+| m_priceChgMmEndw(mmReg,mmEndw,mmTrad)    | Endowment price changes (percent) | `Price_Changes(mmEndw,mmTrad,mmReg)*100` |
+| m_quantMmTrad(mmReg,mmTrad)              | Volumes (constant dollar) | `Prod_Volume(mmTrad,mmReg,"2030","sim")` |
+| m_quantChgMmTrad(mmReg,mmTrad)           | Volume changes (percent) | `Prod_Volume_Changes(mmTrad,mmReg,"2030","sim")*100` |
+| m_endwShareBaseline(mmReg,mmEndw,mmTrad) | Cost shares of each endowment in each sector in the baseline | `Share_Baseline(mmEndw,mmTrad,mmReg)` |
 
 Finally, the interface file must contain some instructions to CAPRI about which reference policy scenario to use in the simulation, where any auxiliary reporting file to use is located, and finally execute the logic that converts all the settings done above to a shock for CAPRI. That is done by the following sequence of statements:
 
