@@ -1,5 +1,4 @@
-
-![BATModel_logoround](/images/BATModel_logo_round_small.png)
+![BATModel_logo_round](https://github.com/BATModules/BATModules/assets/172267747/0466acb9-bcdd-46bf-be93-2c74a7b0652b)
 
 # Armington with Commitment terms (ARM-LES)
 
@@ -97,4 +96,4 @@ For full documentation, consult the [CGEBox Documentation](https://www.ilr1.uni-
 
 ### **Appendix**
 
-![BATModel_EUacknowledgement](/images/BATModel_EUAcknowledgement_bottom.png)
+![BATModel_EUAcknowledgement_bottom](https://github.com/BATModules/BATModules/assets/172267747/eee72207-7bf4-4b0a-b44f-f0f2f6e45e1b)
