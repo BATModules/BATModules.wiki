@@ -20,8 +20,8 @@ In the standard Armington formulation, the total import demand xmt is usually se
 
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/2e869097-cac8-42b2-9359-7208f5021927)
 
-The model can be activated for single products and specific bi-lateral trade links:
-![grafik](https://github.com/BATModules/BATModules/assets/172267747/a363aaf4-4075-41c9-8661-47a2dc02d6b2)
+The implementation in CGEBox adds the extension as an additional module which can be activated on the GUI as shown below. If this is the case, the user can select both the products (left panel) and importers and exporters (right panels) for which the Armington with commitment terms shall be activated. The second observations are defined based on two inputs: (1) the desired change at a 10% price drop relative to the standard Armington case, defined as a multiplier (“boost factor”), and (2) the maximal bilateral trade flow share for which a higher price responsiveness is desired.
+![grafik](https://github.com/BATModules/BATModules/assets/172267747/57643e49-1fad-4380-9e7f-f22a85d161b3)
 
 ### **Benchmarking**
 In opposite to the standard CES case, the LES-CES solution has an additional vector of product specific parameters. One set of import demand observations at a given substitution elasticity does hence not allow to identify both the share parameters and these additional constant terms. In order to proceed, a second set of “artificial” observations is introduced which described the desired changes in import shares relative to the standard model at a 10% price drop on the bi-lateral trade link.
@@ -53,6 +53,7 @@ The benchmarking model comprises the following equations:
 
 (8) The objection function is defined as follows:
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/233e4b25-8e0c-45d9-959e-8ed8b3fe3ef9)
+This equation minimizes squared relative difference between “artificial” observation and calibrated one (artificial observation are likely not be consistent to functional form, while the benchmark observations need to be recovered to let themodel calibrate, i.e. the x at benchmark are fixed)
 
 An additional equation is needed if the MRIO extension is switched on, where tariffs and import shares are given for each MRIO agent:
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/109bb288-de29-4700-9986-cb41c449a312)
