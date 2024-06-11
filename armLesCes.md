@@ -12,6 +12,7 @@ This module allows introducing constant terms similar to a LES function in the b
 ### **Objectives**
 
 This module allows introducing constant terms similar to a LES function in the bi-lateral import demand equations driven otherwise by a CES function. This allows dampening or increases the price responsivness of selected bi-lateral trade flows, for instance, to counteract the “small shares stay small” problem of the standard CES approach.
+
 As seen from the following graphic with equations in mathematical notation, main differences to the usual CES aggregate are that (1) the Marshallians comprise constant terms c, (2) the exhaustion price is different from dual price CES index, (3) non-committed expenditure need to be calculated, which defines utility via exhaustion, and (4) the average import price used in the remainder of the model needs to be defined from expenditure exhaustion:
 ![armlesces](https://github.com/BATModules/BATModules/assets/172267747/2bec23e4-933f-415a-bc86-b4aca235662f)
 
@@ -20,32 +21,45 @@ The model can be activated for single products and specific bi-lateral trade lin
 
 ### **Benchmarking**
 In opposite to the standard CES case, the LES-CES solution has an additional vector of product specific parameters. One set of import demand observations at a given substitution elasticity does hence not allow to identify both the share parameters and these additional constant terms. In order to proceed, a second set of “artificial” observations is introduced which described the desired changes in import shares relative to the standard model at a 10% price drop on the bi-lateral trade link.
+
 The benchmarking process uses a separate NLP model, defined solely for one nation, product combination, which comprises the variables and equations from the LES-CES system, namely, for two set of observations of import prices and quantities called calPoints. This small model can also be used as a didactic one to experiment with expanded CES Armington model outside of the CGE model itself.
 During calibration the share parameter v_s and the commitment terms v_c are to be defined such that the differences between the given second Marshallians observations p_x and the endogenous one v_x become minimal.
+
 The benchmarking model comprises the following equations:
 (1) Definition of the CES price index v_pindCes based on the usual dual CES price aggregator, at given prices p_p:
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/b3cfe97b-9a1d-4bcf-b673-c942357eaa4e)
+
 (2) Definition of non-commited expenditure v_nonComE. Note that the given budget for imports v_bud is fixed during benachmarking.
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/b319b105-4ebe-4e0f-ba4e-ca1ed6d58882)
+
 (3) Indirect definition of utility v_u (which differs from total import quantity by the commitment terms) from non-commited expenditure and CES price index based on expenditure exhaustion:
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/bcd7b289-527a-4760-b4a7-ac5516e9e809)
+
 (4) Marshallian demands v_x, the difference to the standard CES being the constant terms v_c:
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/c27b52b8-333f-496f-a4c7-e09c4778b7f3)
+
 (5) Exhaustion price index v_impp
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/e2562721-36a6-4cbe-b5b1-5907f921712e)
+
 (6) Adding up of endogenous share parameters v_s:
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/9d02e2a6-c054-4d43-8ed3-478ed133768f)
+
 (7) Inequality to make sure that Marshallian demand exceed commitment terms (to avoid that v_x is driven into the negative domain during simulation):
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/e663d500-dcf2-4587-acc5-b7be51fa800e)
+
 (8) The objection function is defined as follows:
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/233e4b25-8e0c-45d9-959e-8ed8b3fe3ef9)
+
 An additional equation is needed if the MRIO extension is switched on, where tariffs and import shares are given for each MRIO agent:
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/109bb288-de29-4700-9986-cb41c449a312)
+
 For the benchmarking, the user can (1) define a multiplicative factor which defines the change in import demand relative to the standard Armington when the c.i.f. price drops by 10% (which can be also understood as a drop in the tariff), (2) define a thresholds for the flows to boost.
 Accordingly, the benchmarking code first calculates the Marshallians under the standard reponse:
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/498d6a74-a1e6-4921-8734-e1349483766a)
+
 and defines from there “expert” points for the two cases, i.e. expected unchanged response and boosted
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/ab0a3675-db4a-4f7f-8120-8e670c0f331f)
+
 The remainder code can be found in “armLesCes\armLesCES_cal.gms”.
 
 ### **Module description**
