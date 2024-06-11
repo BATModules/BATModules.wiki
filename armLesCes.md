@@ -14,7 +14,11 @@ This module allows introducing constant terms similar to a LES function in the b
 This module allows introducing constant terms similar to a LES function in the bi-lateral import demand equations driven otherwise by a CES function. This allows dampening or increases the price responsivness of selected bi-lateral trade flows, for instance, to counteract the “small shares stay small” problem of the standard CES approach.
 
 As seen from the following graphic with equations in mathematical notation, main differences to the usual CES aggregate are that (1) the Marshallians comprise constant terms c, (2) the exhaustion price is different from dual price CES index, (3) non-committed expenditure need to be calculated, which defines utility via exhaustion, and (4) the average import price used in the remainder of the model needs to be defined from expenditure exhaustion:
-![armlesces](https://github.com/BATModules/BATModules/assets/172267747/2bec23e4-933f-415a-bc86-b4aca235662f)
+![grafik](https://github.com/BATModules/BATModules/assets/172267747/a40da818-9076-4c3a-8b49-1c885a01006f)
+
+In the standard Armington formulation, the total import demand xmt is usually set to utility u at the benchmark. This equality no longer holds if constant terms are present. Moreover, the average prices of imports 𝑝̂ used in the remainder of the model now differs from the CES price index 𝑝̃. It is implicitly defined via three equations. The first one defines the non-committed expenditures 𝑛𝑐𝑒 by subtracting the cost of the commitments at given product prices 𝑝 from the total expenditure 𝑒 which is defined in the remainder of the model. This allows to define utility u from the CES price index and in turn the exhaustion price.
+
+![grafik](https://github.com/BATModules/BATModules/assets/172267747/2e869097-cac8-42b2-9359-7208f5021927)
 
 The model can be activated for single products and specific bi-lateral trade links:
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/a363aaf4-4075-41c9-8661-47a2dc02d6b2)
