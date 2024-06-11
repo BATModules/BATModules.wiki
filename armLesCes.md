@@ -93,7 +93,7 @@ The exhaustion price can be calculated from the expenditure differences:
 ![grafik](https://github.com/BATModules/BATModules/assets/172267747/48c3c13b-a007-48fc-8e9b-62673f94c1be)
 
 ### **Technical documentation**
-For full documentation, consult the [CGEBox Documentation](https://www.ilr1.uni-bonn.de/en/research/research-groups/economic-modeling-of-agricultural-systems/cgebox).  
+For full documentation, consult the [CGEBox Documentation](https://www.ilr1.uni-bonn.de/en/research/research-groups/economic-modeling-of-agricultural-systems/media/cgebox_gui.pdf/@@download/file/cgebox_GUI.pdf).  
 
 ### **Appendix**
 
