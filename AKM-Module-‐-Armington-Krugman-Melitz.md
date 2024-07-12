@@ -26,11 +26,13 @@ original code: <https://jgea.org/ojs/index.php/jgea/article/view/69>
 The main differences between this module and Bekkers & Francois original
 code include:
 
-1.  Compared to their original model where the code related to the
-    Melitz module is scattered around the model, this module puts
-    together all the related code as a flexible and standalone module so
-    that users can conveniently attach and switch on/off this module to
-    a GTAP or GTAP-based CGE model.
+1.  Compared to their original model where the Melitz-related code is
+    scattered across the model, this module puts together all the
+    related code as a flexible module so that users can conveniently
+    attach and switch on/off this module to a GTAP or GTAP-based CGE
+    model. The modular feature is also controlled by a handful of
+    parameters used to switch on/off the module by setting the
+    parameters to a specific value, typically 0 or 1.
 2.  This module includes a number of updates compared to their original
     code to reflect the updated GTAP v7 nomenclature and modelling
     approaches. These updates include modified sets, coefficients, and
@@ -44,6 +46,35 @@ code include:
 
 All these updates and the technical details for deriving the new
 indicators are detailed in the following sections.
+
+## Module switch on/off
+
+The module is switched on or off by setting the following parameters to
+1 or 0. If these parameters are set to 1, the module will be switched
+on. In this case, the iceberg trade cost variable, ams, must be set as
+an endogenous variable. If these parameters are set to 0, the module
+will be switched off. In this case, the iceberg trade cost variable,
+ams, must be set as an exogenous variable.
+
+Coefficient (parameter) (all,c,COMM) AKMCOMM(c);
+
+Formula(initial) (all,c,COMM) AKMCOMM(c) = 1;
+
+Read (IfHeaderExists) AKMCOMM from file GTAPPARM header "AKMC";
+
+Set AKM_COMM \# AKM-Melitz commodities \# = (all,c,COMM:AKMCOMM(c)=1);
+
+Set NAKM_COMM = COMM - AKM_COMM;
+
+Coefficient (parameter) (all,r,REG) AKMREG(r);
+
+Formula(initial) (all,r,REG) AKMREG(r) = 1;
+
+Read (IfHeaderExists) AKMREG from file GTAPPARM header "AKMR";
+
+Set AKM_REG \# AKM-Melitz regions \# = (all,r,REG:AKMREG(r)=1);
+
+Set NAKM_REG = REG - AKM_REG;
 
 ## Modified sets, coefficients, and variables
 
